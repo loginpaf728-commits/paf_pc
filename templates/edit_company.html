@@ -1,0 +1,15 @@
+<link rel="stylesheet" href="/static/css/style.css">
+<h2>Edit Company</h2>
+<form action="/master/companies/update/{{ c.code }}" method="POST">
+    <label>Kode (Tidak bisa diubah):</label>
+    <input type="text" value="{{ c.code }}" readonly style="background:#eee;">
+    <br>
+    <label>Nama:</label>
+    <input type="text" name="name" value="{{ c.name }}" required>
+    <br>
+    <label>Alamat:</label>
+    <input type="text" name="address" value="{{ c.address }}" required>
+    <br>
+    <button type="submit">Simpan Perubahan</button>
+    <a href="/master/companies">Batal</a>
+</form>

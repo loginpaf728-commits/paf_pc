@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Master Company</h2>
+
+<form action="/master/companies/create" method="POST">
+    <input type="text" name="code" placeholder="Kode" required>
+    <input type="text" name="name" placeholder="Nama Company" required>
+    <input type="text" name="address" placeholder="Alamat" required>
+    <button type="submit">Simpan</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>Alamat</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in data %}
+        <tr>
+            <td>{{ item.code }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.address }}</td>
+            <td>
+                <a href="/master/companies/edit/{{ item.code }}">Edit</a> |
+                <a href="/master/companies/delete/{{ item.code }}" 
+                   onclick="return confirm('Yakin hapus {{ item.name }}?')">Hapus</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

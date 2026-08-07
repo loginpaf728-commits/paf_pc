@@ -1,0 +1,113 @@
+ <div class="section">
+            <h3>3. DELIVERY INFO</h3>
+            <div class="grid-2">
+                <div style="padding-right: 20px; border-right: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0; color: #4a5568;">Dari Vendor (Auto-fill dari Q1)</h4>
+                    <div class="form-group">
+                        <label>Order To (Nama & Alamat) <span class="badge-auto">Auto</span></label>
+                        <textarea 
+                            name="order_to" 
+                            class="readonly-field" 
+                            readonly 
+                            placeholder="..."
+                            rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Attention (PIC Vendor) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="attn_vendor" class="readonly-field" readonly placeholder="...">
+                    </div>
+                    <div class="form-group">
+                        <label>Telephone (PIC Vendor) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="telp_vendor" class="readonly-field" readonly placeholder="...">
+                    </div>
+                </div>
+
+                <div style="padding-left: 20px;">
+                    <h4 style="margin-top: 0; color: #4a5568;">Tujuan Internal (Auto dari Sub-Dept)</h4>
+
+
+                        <div class="form-group">
+                            <label>Alamat Pengiriman (Auto)</label>
+                               <textarea
+                            id="address_input"
+                            name="address_input"
+                            class="readonly-field"
+                            readonly
+                            rows="3">
+                        </textarea>
+                        </div>
+
+                    <div class="form-group">
+                        <label>Attention (PIC Internal)</label>
+                        <input 
+                            type="text" 
+                            id="pic_input" 
+                            name="pic_input" 
+                            class="readonly-field" 
+                            readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Telephone (PIC Internal)</label>
+                       <input 
+                            type="text" 
+                            id="phone_input" 
+                            name="phone_input" 
+                            class="readonly-field" 
+                            readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("purchaseTable");
+    const vendorCat = document.getElementById("vendor_category");
+    const vatType = document.querySelector("select[name='vat_type']");
+
+    function calculateRow(row) {
+        let price = parseFloat(row.querySelector(".calc-price").value) || 0;
+        let qty = parseFloat(row.querySelector(".calc-qty").value) || 0;
+
+        // Logika Gross-up
+        if (vendorCat.value === "PERORANGAN_JASA") {
+            price = price * (100 / 97.5);
+        }
+
+        let total = price * qty;
+        row.querySelector(".calc-total").value = total.toFixed(2);
+        calculateFinal();
+    }
+
+    function calculateFinal() {
+        let subtotal = 0;
+        document.querySelectorAll(".calc-total").forEach(input => {
+            subtotal += parseFloat(input.value) || 0;
+        });
+
+        document.querySelector("input[name='subtotal']").value = subtotal.toFixed(2);
+
+        // Hitung VAT
+        let vat = (vatType.value === "NORMAL") ? (subtotal * 0.11) : 0;
+        document.querySelector("input[name='vat']").value = vat.toFixed(2);
+
+        // Hitung Total
+        document.querySelector("input[name='total']").value = (subtotal + vat).toFixed(2);
+    }
+
+    // Event Listeners
+    table.addEventListener("input", function(e) {
+        if (e.target.classList.contains("calc-price") || e.target.classList.contains("calc-qty")) {
+            calculateRow(e.target.closest("tr"));
+        }
+    });
+
+    vendorCat.addEventListener("change", function() {
+        // Hitung ulang semua baris saat kategori berubah
+        document.querySelectorAll("#purchaseTable tbody tr").forEach(calculateRow);
+    });
+
+    vatType.addEventListener("change", calculateFinal);
+});
+</script>

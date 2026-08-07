@@ -1,0 +1,253 @@
+
+        <div class="section">
+            <h3>2. COMPARISON DETAIL</h3>
+            
+            <div class="grid-3">
+                <div style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0; color: #38a169;">🏆 Quotation #1 (Terpilih)</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                        <select name="vendor_q1" class="vendor-dropdown">
+                            <option value="">Pilih Vendor...</option>
+
+                            {% for vendor in vendors %}
+                            <option value="{{ vendor.vendor_name }}">
+                                {{ vendor.name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR) <span class="badge-auto">Auto</span></label>
+                       <input type="number" name="value_q1" value="{{ data.total }}">
+                    </div>
+                </div>
+
+                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0;">⚖️ Quotation #2</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                       <select name="vendor_q2" class="vendor-dropdown">
+                            <option value="">Pilih Vendor...</option>
+
+                            {% for vendor in vendors %}
+                            <option value="{{ vendor.vendor_name }}">
+                                {{ vendor.vendor_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR)</label>
+                        <input type="number" name="value_q2" placeholder="0">
+                    </div>
+                </div>
+
+                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0;">⚖️ Quotation #3</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                        <select name="vendor_q3" class="vendor-dropdown">
+                            <option value="">Pilih Vendor...</option>
+
+                            {% for vendor in vendors %}
+                            <option value="{{ vendor.vendor_name }}">
+                                {{ vendor.vendor_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR)</label>
+                        <input type="number" name="value_q3" placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Stock Availability</label>
+                    <select name="stock" id="stock_select" class="form-control">
+                        <option value="" disabled selected>Pilih ketersediaan stok...</option>
+                        <option value="Ready Stock">Ready Stock</option>
+                        <option value="Indent 7 Days">Indent 7 Days</option>
+                        <option value="Indent 14 Days">Indent 14 Days</option>
+                        <option value="Indent 4 Weeks">Indent 4 Weeks</option>
+                        <option value="Indent 8 Weeks">Indent 8 Weeks</option>
+                        <option value="Indent 10 Weeks">Indent 10 Weeks</option>
+                        <option value="Indent 12 Weeks">Indent 12 Weeks</option>
+                        <option value="Indent 14 Weeks">Indent 14 Weeks</option>
+                        <option value="Indent 18 Weeks">Indent 18 Weeks</option>
+                        <option value="Indent 24 Weeks">Indent 24 Weeks</option>
+                        <option value="manual">Lainnya (Ketik Manual)</option>
+                    </select>
+                    
+                    <input 
+                        type="text" 
+                        name="stock_manual" 
+                        id="stock_manual" 
+                        class="form-control mt-2"
+                        placeholder="Masukkan keterangan stok..."
+                        style="display:none;"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="top">Terms of Payment</label>
+                    <select name="top" id="top" class="form-control">
+                        <option value="" disabled selected>Pilih Terms of Payment...</option>
+                        <option value="7 Days After Received Invoice">7 Days After Received Invoice</option>
+                        <option value="14 Days After Received Invoice">14 Days After Received Invoice</option>
+                        <option value="30 Days After Received Invoice">30 Days After Received Invoice</option>
+                        <option value="45 Days After Received Invoice">45 Days After Received Invoice</option>
+                        <option value="60 Days After Received Invoice">60 Days After Received Invoice</option>
+                        <option value="CASH">CASH</option>
+                        <option value="CBD">CBD</option>
+                        <option value="DP 30% - BP 70%">DP 30% - BP 70%</option>
+                        <option value="DP 50% - BP 50%">DP 50% - BP 50%</option>
+                        <option value="DP 60% - BP 40%">DP 60% - BP 40%</option>
+                        <option value="manual">Lainnya (Ketik Manual)</option>
+                    </select>
+                    <input type="text" name="top_manual" id="top_manual" class="form-control mt-2" 
+                        placeholder="Masukkan manual..." style="display:none;">
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label><strong>Selection</strong></label>
+                    <div style="display:flex; gap: 15px; margin-top: 10px;">
+                        <label><input type="radio" name="selected_vendor" value="q1"> Quotation #1</label>
+                        <label><input type="radio" name="selected_vendor" value="q2"> Quotation #2</label>
+                        <label><input type="radio" name="selected_vendor" value="q3"> Quotation #3</label>
+                    </div>
+                </div>
+
+               <div class="form-group">
+                    <label><strong>Reason of Selection</strong></label>
+
+                    <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:10px;">
+
+                        <label>
+                            <input type="checkbox" name="reason_price" value="true">
+                            Price
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="reason_quality" value="true">
+                            Quality
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="reason_leadtime" value="true">
+                            Lead Time
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="reason_principal" value="true">
+                            Principal
+                        </label>
+
+                        <label>
+                            <input type="checkbox" 
+                                name="reason_others"
+                                id="reason_others"
+                                value="true"
+                                onchange="toggleOthers()">
+                            Others
+                        </label>
+
+                       <div id="others_detail_wrapper" style="display:none;">
+                            <label>Others Detail</label>
+                            <input 
+                                type="text" 
+                                name="others_detail" 
+                                id="others_detail" 
+                                class="form-control"
+                                placeholder="Masukkan alasan">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top: 20px;">
+    <!-- Field Term of Delivery -->
+    <div class="form-group">
+        <label>Term of Delivery</label>
+        <select name="delivery_term" id="delivery_term" class="form-control" onchange="handleManual('delivery_term', 'delivery_term_manual')">
+            <option value="" disabled selected>Pilih Term of Delivery...</option>
+            <option value="Franco Cikarang">Franco Cikarang</option>
+            <option value="Franco Cibis Nine">Franco Cibis Nine</option>
+            <option value="manual">Lainnya (Ketik Manual)</option>
+        </select>
+        <input type="text" name="delivery_term_manual" id="delivery_term_manual" class="form-control mt-2" 
+            placeholder="Masukkan Term of Delivery..." style="display:none;">
+    </div>
+
+    <!-- Field Delivery Date -->
+    <div class="form-group">
+        <label>Delivery Date</label>
+        <select name="delivery_date" id="delivery_date" class="form-control" onchange="handleManual('delivery_date', 'delivery_date_manual')">
+            <option value="" disabled selected>Pilih Delivery Date...</option>
+            <option value="7 Days After PO Released">7 Days After PO Released</option>
+            <option value="14 Days After PO Released">14 Days After PO Released</option>
+            <option value="30 Days After PO Released">30 Days After PO Released</option>
+            <option value="4 Weeks After PO Released">4 Weeks After PO Released</option>
+            <option value="8 Weeks After PO Released">8 Weeks After PO Released</option>
+            <option value="10 Weeks After PO Released">10 Weeks After PO Released</option>
+            <option value="12 Weeks After PO Released">12 Weeks After PO Released</option>
+            <option value="14 Weeks After PO Released">14 Weeks After PO Released</option>
+            <option value="18 Weeks After PO Released">18 Weeks After PO Released</option>
+            <option value="24 Weeks After PO Released">24 Weeks After PO Released</option>
+            <option value="manual">Lainnya (Ketik Manual)</option>
+        </select>
+        <input type="text" name="delivery_date_manual" id="delivery_date_manual" class="form-control mt-2" 
+            placeholder="Masukkan Delivery Date..." style="display:none;">
+    </div>
+</div>
+<script>
+// BENAR: Hanya mainkan display, jangan sentuh attribute 'disabled'
+function checkManual(val) {
+    var manualInput = document.getElementById('top_manual');
+    if (val === 'manual') {
+        manualInput.style.display = 'block';
+        manualInput.required = true;
+    } else {
+        manualInput.style.display = 'none';
+        manualInput.required = false;
+        // Boleh dikosongkan agar tidak tertukar jika user berubah pikiran
+        manualInput.value = ''; 
+    }
+}
+function handleManual(selectId, inputId) {
+    var selectElement = document.getElementById(selectId);
+    var manualInput = document.getElementById(inputId);
+    
+    if (selectElement.value === 'manual') {
+        manualInput.style.display = 'block';
+        manualInput.required = true;
+        manualInput.focus();
+    } else {
+        manualInput.style.display = 'none';
+        manualInput.required = false;
+        manualInput.value = ''; 
+    }
+}
+function toggleOthers() {
+    const checkbox = document.getElementById('reason_others');
+    const wrapper = document.getElementById('others_detail_wrapper');
+    const input = document.getElementById('others_detail');
+
+    if (checkbox.checked) {
+        wrapper.style.display = 'block';
+        input.required = true;
+        input.focus();
+    } else {
+        wrapper.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+</script>

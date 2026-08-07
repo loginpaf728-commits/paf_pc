@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form PAF - Smart UI</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0; color: #2d3748;">📝 Form PAF (Preview & Edit)</h2>
+        <span style="color: #718096; font-size: 14px;">💾 Status: Draft Tersimpan</span>
+    </div>
+
+    <form action="/generate" method="post" id="pafForm">
+
+        <div class="section">
+            <h3>1. REQUESTOR DETAIL</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>PAF Number <span class="badge-auto">Auto</span></label>
+                    <input type="text" name="paf_number" id="paf_number" class="readonly-field" readonly placeholder="Otomatis dari MR Number">
+                </div>
+                <div class="form-group">
+                    <label>Date 🟡</label>
+                    <input type="date" name="date" id="main_date">
+                </div>
+                <div class="form-group">
+                    <label>MR Number</label>
+                    <input type="text" name="mr_number" id="mr_number" placeholder="Contoh: MSRF-SCOD-INV-2026-VI-166">
+                </div>
+                <div class="form-group">
+                    <label>Project</label>
+                    <input type="text" name="project" placeholder="Input manual">
+                </div>
+                <div class="form-group">
+                    <label>Purpose</label>
+                    <input type="text" name="purpose" placeholder="Input manual">
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department" id="dept_select" class="form-control">
+                        <option value="">-- Pilih Department --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Sub-Department</label>
+                    <select name="sub_dept_code" id="sub_dept_select" class="form-control">
+                        <option value="">-- Pilih Sub Dept --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>2. COMPARISON DETAIL</h3>
+            
+            <div class="grid-3">
+                <div style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0; color: #38a169;">🏆 Quotation #1 (Terpilih)</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                        <select name="vendor_q1" class="vendor-dropdown">
+                            <option value="">Pilih Vendor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR) <span class="badge-auto">Auto</span></label>
+                        <input type="number" name="comparison_value" value="{{ data.total }}" class="readonly-field" readonly>
+                    </div>
+                </div>
+
+                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0;">⚖️ Quotation #2</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                        <select name="vendor_q2" id="vendor_select_2" class="vendor-dropdown" data-id="q2">
+                            <option value="">Pilih Vendor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR)</label>
+                        <input type="number" name="value_q2" placeholder="0">
+                    </div>
+                </div>
+
+                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0;">⚖️ Quotation #3</h4>
+                    <div class="form-group">
+                        <label>Vendor</label>
+                        <select name="vendor_q3" id="vendor_select_3" class="vendor-dropdown" data-id="q3">
+                            <option value="">Pilih Vendor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Value (IDR)</label>
+                        <input type="number" name="value_q3" placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Stock Availability</label>
+                    <input type="text" name="stock" placeholder="Ready Stock / Indent...">
+                </div>
+                <div class="form-group">
+                    <label>Terms of Payment</label>
+                    <input type="text" name="top" placeholder="CASH / DP...">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>3. DELIVERY INFO</h3>
+            <div class="grid-2">
+                <div style="padding-right: 20px; border-right: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0; color: #4a5568;">Dari Vendor (Auto-fill dari Q1)</h4>
+                    <div class="form-group">
+                        <label>Order To (Nama & Alamat) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="order_to" class="readonly-field" readonly placeholder="...">
+                    </div>
+                    <div class="form-group">
+                        <label>Attention (PIC Vendor) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="attn_subdept" class="readonly-field" readonly placeholder="...">
+                    </div>
+                    <div class="form-group">
+                        <label>Telephone (PIC Vendor) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="telp_subdept" class="readonly-field" readonly placeholder="...">
+                    </div>
+                </div>
+
+                <div style="padding-left: 20px;">
+                    <h4 style="margin-top: 0; color: #4a5568;">Tujuan Internal (Auto-fill dari Sub-Dept)</h4>
+                    <div class="form-group">
+                        <label>Deliver To (Lokasi)</label>
+                        <select name="deliver_to">
+                            <option value="">-- Pilih Alamat --</option>
+                            <option value="ho">Head Office</option>
+                            <option value="wh">Warehouse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Attention (PIC Internal) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="attn_internal" class="readonly-field" readonly placeholder="...">
+                    </div>
+                    <div class="form-group">
+                        <label>Telephone (PIC Internal) <span class="badge-auto">Auto</span></label>
+                        <input type="text" name="telp_internal" class="readonly-field" readonly placeholder="...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>4. PURCHASE DETAIL</h3>
+            <div class="grid-2" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>Kategori Vendor</label>
+                    <select name="vendor_category" id="vendor_category">
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="PERORANGAN_JASA">PERORANGAN JASA (Gross Up)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mata Uang</label>
+                    <select name="currency">
+                        <option value="IDR">IDR</option>
+                        <option value="USD">USD</option>
+                        <option value="CNY">CNY</option>
+                    </select>
+                </div>
+            </div>
+            
+            <table id="purchaseTable">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">No</th>
+                        <th style="width: 35%;">Description</th>
+                        <th style="width: 15%;">Part No.</th> <th style="width: 10%;">Qty</th>
+                        <th style="width: 10%;">Unit</th>
+                        <th style="width: 15%;">Price</th>
+                        <th style="width: 15%;">Total <span class="badge-auto">Auto</span></th>
+                        <th style="width: 10%; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in data['items'] %}
+                <tr>
+                    <td><input type="number" name="item_no" value="{{ item.no }}" class="table-input"></td>
+                    <td><input type="text" name="item_desc" value="{{ item.description }}" class="table-input"></td>
+                    <td><input type="text" name="item_part_no" value="{{ item.part_no }}" class="table-input"></td> <td><input type="number" name="item_qty" value="{{ item.qty }}" class="table-input calc-qty"></td>
+                    <td><input type="text" name="item_unit" value="{{ item.unit }}" class="table-input"></td>
+                    <td><input type="number" name="item_price" value="{{ item.price }}" class="table-input calc-price"></td>
+                    <td><input type="number" name="item_total" value="{{ item.total }}" class="table-input readonly-field calc-total" readonly></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+            
+            <button type="button" class="btn btn-blue" style="margin-top: 10px;">+ Tambah Baris</button>
+
+            <div class="grid-2" style="margin-top: 25px;">
+                <div></div> <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                    <div class="form-group">
+                        <label>Subtotal <span class="badge-auto">Auto</span></label>
+                        <input type="number" name="subtotal" value="{{ data.subtotal }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>VAT (11%) <span class="badge-auto">Auto</span></label>
+                        <select name="vat_type" style="margin-bottom: 8px;">
+                            <option value="NORMAL">NORMAL (11%)</option>
+                            <option value="NOL">NOL (0)</option>
+                        </select>
+                        <input type="number" name="vat" value="{{ data.vat }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 16px; color: #2d3748;">TOTAL KESELURUHAN <span class="badge-auto">Auto</span></label>
+                        <input type="number" name="total" value="{{ data.total }}" class="readonly-field" style="font-weight: bold; font-size: 16px;" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+       <!-- ====================================
+             5. APPROVAL DETAILS (Opsional TTD & Cap)
+             ==================================== -->
+        <div class="section">
+            <h3>5. APPROVAL DETAILS</h3>
+            <div class="grid-2">
+                
+                <!-- Person 1 -->
+                <div class="form-group" style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <label>Person 1 (Approval 1)</label>
+                    <select name="person_1" style="margin-bottom: 10px;">
+                        <option value="PURBA DANARTA">PURBA DANARTA</option>
+                        <option value="PUSPA MARDATILA">PUSPA MARDATILA</option>
+                    </select>
+                    <label>Tanggal Approval <span class="badge-auto">Auto</span></label>
+                    <input type="text" name="date_person_1" class="readonly-field auto-date" readonly placeholder="Otomatis mengikuti Date Requestor">
+                    <label style="font-weight: normal; margin-top: 10px; display: flex; align-items: center; color: #4a5568; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="ttd_person_1" value="yes" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;"> 
+                        Sertakan TTD & Cap
+                    </label>
+                </div>
+                
+                <!-- Person 2 -->
+                <div class="form-group" style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <label>Person 2 (Finance)</label>
+                    <input type="text" name="person_2" value="FINANCE" class="readonly-field" readonly style="margin-bottom: 10px;">
+                    <label>Tanggal Approval <span class="badge-auto">Auto</span></label>
+                    <input type="text" name="date_person_2" class="readonly-field auto-date" readonly placeholder="Otomatis mengikuti Date Requestor">
+                    <label style="font-weight: normal; margin-top: 10px; display: flex; align-items: center; color: #4a5568; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="ttd_person_2" value="yes" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;"> 
+                        Sertakan TTD & Cap
+                    </label>
+                </div>
+                
+                <!-- Person 3 -->
+                <div class="form-group" style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <label>Person 3 (Approval 3)</label>
+                    <select name="person_3" style="margin-bottom: 10px;">
+                        <option value="PUSPA MARDATILA">PUSPA MARDATILA</option>
+                        <option value="YUNI MASIANA">YUNI MASIANA</option>
+                    </select>
+                    <label>Tanggal Approval <span class="badge-auto">Auto</span></label>
+                    <input type="text" name="date_person_3" class="readonly-field auto-date" readonly placeholder="Otomatis mengikuti Date Requestor">
+                    <label style="font-weight: normal; margin-top: 10px; display: flex; align-items: center; color: #4a5568; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="ttd_person_3" value="yes" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;"> 
+                        Sertakan TTD & Cap
+                    </label>
+                </div>
+                
+                <!-- Person 4 -->
+                <div class="form-group" style="background: #f7fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <label>Person 4 (Approval 4)</label>
+                    <select name="person_4" style="margin-bottom: 10px;">
+                        <option value="AGNESTY RIANITA">AGNESTY RIANITA</option>
+                        <option value="JUSTIN YONG">JUSTIN YONG</option>
+                    </select>
+                    <label>Tanggal Approval <span class="badge-auto">Auto</span></label>
+                    <input type="text" name="date_person_4" class="readonly-field auto-date" readonly placeholder="Otomatis mengikuti Date Requestor">
+                    <label style="font-weight: normal; margin-top: 10px; display: flex; align-items: center; color: #4a5568; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="ttd_person_4" value="yes" style="margin-right: 8px; width: 16px; height: 16px; cursor: pointer;"> 
+                        Sertakan TTD & Cap
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-generate">⚙️ Generate Word (.docx)</button>
+    </form>
+<script src="/static/js/vendor.js"></script>
+<script src="/static/js/department.js"></script>
+<script src="/static/js/sub_department.js?v=2"></script>
+<script src="/static/js/preview.js"></script>
+</body>
+</html>

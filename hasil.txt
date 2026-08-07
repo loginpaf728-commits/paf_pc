@@ -1,0 +1,42 @@
+PT. GAYA MAKMUR MOBIL
+Jakarta Distribution Centre Blok F1 No.8
+Pluit-Penjaringan, Jakarta Utara - DKI
+Jakarta B
+Customer : D0175 TRIAL AUTOFILL DOCUMENT,PT Quotation No : PQH2601516
+Address : PT. TRIAL AUTOFILL DOCUMENT Date : 02/07/2026
+No PO Customer : -
+Kp.Bangkong Reang RT02 / RW01
+Ds.Wangun Harja, Kec. Cikarang Utara Unit Model :
+Telp : Fax : Serial Number :
+Status Order : UR - Urgent
+Remarks : Validity : 3 Days
+PART - QUOTATION ( PQ )
+No Part No Part Description Alternate Quantity Unit Price Total QOH*QPR*QPO*
+RP EWD
+1 16281002470 Spin-On Diesel Filter Assembly 2 Pc 77,000 154,000 159*4000*5000*-
+2 612600190993 Low Pressure Gas Filter 1 Pc 815,000 815,000 16*0*50*300726
+3 612600190763 High Pressure Gas Filter 13055650 2 Pc 869,000 1,738,000 32*0*40*300726
+Saying : : # Tiga Juta Empat Ribu Tujuh Ratus Tujuh Puluh Rupiah # BRUTO RP 2,707,000.00
+Discount RP 0.00
+OS /AR : RP. 75,351,240 TOP : 30 Hari
+PPN RP 297,770.00
+Overdue : RP. 3,386,610 Flatform : RP. 0
+TOTAL RP 3,004,770.00
+Aging Table Informasi Waktu Pembayaran
+Current : RP. 71,964,630 Tanggal : Payment Transfer To :
+>= 30 Hari : RP. 3,307,800 BCA Virtual Account
+>= 31 - 60 Hari : RP. 78,810 (PT GAYA MAKMUR MOBIL)
+> 61 : RP. 0 Name & Stamp TRIAL AUTOFILL DOCUMENT,PT
+Note : No.Rek: 00111001111
+-Biaya ongkos kirim ditanggung oleh customer.
+-Harga dapat berubah sewaktu-waktu tanpa pemberitahuan.
+-Pengaduan tidak akan dilayani jika suku cadang telah diterima lebih dari 5 (lima) hari kerja.
+-Kredit tidak akan diberikan apabila pengembalian suku cadang lebih dari 30 (tiga puluh) hari sejak tanggal terima suku cadang.
+-Semua suku cadang yang dikembalikan akan dikenakan biaya pengadaan 10% dari harga jual, diluar biaya pengiriman.
+-Pembayaran diangap SAH apabila di transfer ke rekening a/n PT Gaya Makmur Mobil
+Pembayaran yang di lakukan di luar rekening tersebut, bukan menjadi tanggung jawab PT Gaya Makmur Mobil
+Prepared by, Checked by, Approved by, Cust omer Approved,
+partcounter7 - Endry Warouw
+Sales Officer Section Head Mrg / GM / Dir Parts Nama & TTD
+Tembusan : Customer, Finance, A/R, Sales Adm, File.
+Page 1 of 1 Print date : 02/07/2026 17:17

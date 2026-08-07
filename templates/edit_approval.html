@@ -1,0 +1,14 @@
+<h2>Edit Approval</h2>
+<form action="/master/approvals/update/{{ a.id }}" method="POST" enctype="multipart/form-data">
+    <input type="text" name="code_approval" value="{{ a.code_approval }}" required>
+    <input type="text" name="name" value="{{ a.approver_name }}" required>
+    
+    <p>Tanda Tangan Saat Ini:</p>
+    <img src="/{{ a.sign }}" width="100">
+    
+    <label>Ganti Tanda Tangan (Opsional):</label>
+    <input type="file" name="file" accept="image/*">
+    
+    <button type="submit">Simpan</button>
+    <a href="/master/approvals">Batal</a>
+</form>

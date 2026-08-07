@@ -1,0 +1,22 @@
+document.addEventListener("DOMContentLoaded", () => {
+
+    const deptSelect = document.getElementById("dept_select");
+
+    fetch("/api/departments")
+        .then(res => res.json())
+        .then(data => {
+
+            data.forEach(d => {
+
+                const option = document.createElement("option");
+
+                option.value = d.code;
+                option.textContent = d.name;
+
+                deptSelect.appendChild(option);
+
+            });
+
+        });
+
+});

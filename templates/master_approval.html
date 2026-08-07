@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/css/style.css">
+<h2>MASTER APPROVAL</h2>
+<form action="/master/approvals/create" method="POST" enctype="multipart/form-data">
+    <input type="text" name="code_approval" placeholder="Code Approval" required>
+    <input type="text" name="name" placeholder="Nama Approver" required>
+    <label>Upload Tanda Tangan:</label>
+    <input type="file" name="file" accept="image/*" required>
+    <button type="submit">Simpan</button>
+</form>
+
+<table border="1">
+    <thead>
+        <tr><th>Code Approval</th><th>Nama</th><th>Sign</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+        {% for a in approvals %}
+        <tr>
+            <td>{{ a.code_approval }}</td>
+            <td>{{ a.approver_name }}</td>
+            <td>
+                {% if a.sign %}
+                <img src="/{{ a.sign }}" width="50" alt="Sign">
+                {% endif %}
+            </td>
+            <td><a href="/master/approvals/edit/{{ a.id }}">Edit</a> |
+    <a href="/master/approvals/delete/{{ a.id }}" onclick="return confirm('Hapus?')">Hapus</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

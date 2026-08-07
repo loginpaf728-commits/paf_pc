@@ -1,0 +1,211 @@
+
+        <div class="section">
+            <h3>4. PURCHASE DETAIL</h3>
+            <div class="grid-2" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>Kategori Vendor</label>
+                    <select name="vendor_category" id="vendor_category">
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="NON_PPN">NON PPN (0)</option>
+                        <option value="PERORANGAN_JASA">PERORANGAN JASA (Gross Up)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mata Uang</label>
+                    <select name="currency">
+                        <option value="IDR">IDR</option>
+                        <option value="USD">USD</option>
+                        <option value="CNY">CNY</option>
+                    </select>
+                </div>
+            </div>
+            
+           <table id="purchaseTable">
+    <thead>
+        <tr>
+            <th style="width: 5%;">No</th>
+            <th style="width: 30%;">Description</th>
+            <th style="width: 15%;">Part No.</th>
+            <th style="width: 10%;">Qty</th>
+            <th style="width: 10%;">Unit</th>
+            <th style="width: 15%;">Price</th>
+            <th style="width: 10%;">Total</th>
+            <th style="width: 5%;">Aksi</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        {% for item in data['items'] %}
+        <tr>
+            <td><input type="number" name="item_no" value="{{ item.no }}" class="table-input"></td>
+            <td><input type="text" name="item_desc" value="{{ item.description }}" class="table-input"></td>
+            <td><input type="text" name="item_part_no" value="{{ item.part_no }}" class="table-input"></td>
+            <td><input type="number" name="item_qty" value="{{ item.qty }}" class="table-input calc-qty"></td>
+            <td><input type="text" name="item_unit" value="{{ item.unit }}" class="table-input"></td>
+            <td>
+                <input
+                    type="number"
+                    name="item_price"
+                    value="{{ item.price }}"
+                    data-original="{{ item.price }}"
+                    class="table-input calc-price"></td>
+            <td><input type="number" name="item_total" value="{{ item.total }}" class="table-input readonly-field calc-total" readonly></td>
+            <td style="text-align: center;">
+                <button type="button" onclick="removeRow(this)" class="btn-remove">x</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<button type="button" class="btn btn-blue" id="addRowBtn" style="margin-top: 10px;">+ Tambah Baris</button>
+
+            <div class="grid-2" style="margin-top: 25px;">
+                <div></div> <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                    <div class="form-group">
+                        <label>Subtotal <span class="badge-auto">Auto</span></label>
+                        <input type="number" name="subtotal" value="{{ data.subtotal }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>VAT (11%) <span class="badge-auto">Auto</span></label>
+                        <select name="vat_type" style="margin-bottom: 8px;">
+                            <option value="NORMAL">NORMAL (11%)</option>
+                            <option value="NOL">NOL (0)</option>
+                        </select>
+                        <input type="number" name="vat" value="{{ data.vat }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 16px; color: #2d3748;">TOTAL KESELURUHAN <span class="badge-auto">Auto</span></label>
+                        <input type="number" name="total" value="{{ data.total }}" class="readonly-field" style="font-weight: bold; font-size: 16px;" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tableBody = document.getElementById('tableBody');
+    const addRowBtn = document.getElementById('addRowBtn');
+
+    // Fungsi Tambah Baris
+    addRowBtn.addEventListener('click', function() {
+        const rowCount = tableBody.rows.length + 1;
+        const newRow = document.createElement('tr');
+        
+        newRow.innerHTML = `
+            <td><input type="number" name="item_no" value="${rowCount}" class="table-input"></td>
+            <td><input type="text" name="item_desc" class="table-input"></td>
+            <td><input type="text" name="item_part_no" class="table-input"></td>
+            <td><input type="number" name="item_qty" class="table-input calc-qty"></td>
+            <td><input type="text" name="item_unit" class="table-input"></td>
+            // <td><input type="number" name="item_price" class="table-input calc-price"></td>
+            <td><input type="text" name="item_price" class="table-input calc-price"></td>
+            <td><input type="number" name="item_total" class="table-input readonly-field calc-total" readonly></td>
+            <td style="text-align: center;">
+                <button type="button" onclick="removeRow(this)" class="btn-remove">x</button>
+            </td>
+        `;
+        tableBody.appendChild(newRow);
+    });
+});
+const vendorCategory = document.getElementById("vendor_category");
+const vatType = document.querySelector("select[name='vat_type']");
+
+
+function calculatePurchase() {
+
+    const grossUp = vendorCategory.value === "PERORANGAN_JASA";
+
+
+    document.querySelectorAll("#tableBody tr").forEach(row => {
+
+        const qtyInput = row.querySelector(".calc-qty");
+        const priceInput = row.querySelector(".calc-price");
+        const totalInput = row.querySelector(".calc-total");
+
+
+        let qty = parseFloat(qtyInput.value) || 0;
+        let price = parseFloat(priceInput.value) || 0;
+
+
+        if (grossUp) {
+            price = price * (100 / 97.5);
+        }
+
+
+        // update price
+        priceInput.value = price.toFixed(2);
+
+
+        // total amount
+        totalInput.value = (price * qty).toFixed(2);
+
+    });
+
+
+    calculateSummary();
+
+}
+
+
+
+function calculateSummary(){
+
+    let subtotal = 0;
+
+    document.querySelectorAll(".calc-total").forEach(input=>{
+        subtotal += parseFloat(input.value) || 0;
+    });
+
+
+    document.querySelector("input[name='subtotal']").value =
+        subtotal.toFixed(2);
+
+
+    let vat = 0;
+
+    if(vatType.value === "NORMAL"){
+        vat = subtotal * 0.11;
+    }
+
+
+    document.querySelector("input[name='vat']").value =
+        vat.toFixed(2);
+
+
+    document.querySelector("input[name='total']").value =
+        (subtotal + vat).toFixed(2);
+
+}
+
+
+
+// ganti kategori
+vendorCategory.addEventListener("change", calculatePurchase);
+
+
+// ketik qty / price
+document.addEventListener("input", function(e){
+
+    if(e.target.classList.contains("calc-qty")){
+        calculatePurchase();
+    }
+
+});
+document.addEventListener("change", function(e){
+
+    if(e.target.classList.contains("calc-price")){
+        calculatePurchase();
+    }
+
+});
+
+
+
+// VAT
+vatType.addEventListener("change", calculateSummary);
+// Fungsi Hapus Baris
+function removeRow(btn) {
+    btn.closest('tr').remove();
+    // Opsional: Panggil fungsi kalkulasi ulang di sini jika ada
+}
+</script>

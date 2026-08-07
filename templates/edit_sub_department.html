@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/css/style.css">
+
+<h2>EDIT SUB-DEPARTMENT</h2>
+
+<form action="/master/sub-departments/update/{{ s.id }}" method="POST">
+    <input type="text" name="dept_code" value="{{ s.department_code }}" placeholder="Kode Dept" required>
+
+    <input type="text" name="code" value="{{ s.code }}" placeholder="Kode Sub" required>
+
+    <input type="text" name="name" value="{{ s.name }}" placeholder="Nama Sub-Dept" required>
+
+    <input type="text" name="pic" value="{{ s.pic }}" placeholder="PIC" required>
+
+    <input type="text" name="phone" value="{{ s.phone }}" placeholder="No Telepon" required>
+
+    <!-- Tambahan -->
+    <input type="text"
+           name="company_name"
+           value="{{ s.company_name }}"
+           placeholder="Nama Perusahaan"
+           required>
+
+    <textarea name="company_address"
+              placeholder="Alamat Perusahaan"
+              rows="4"
+              required>{{ s.company_address }}</textarea>
+
+    <button type="submit">Update</button>
+    <a href="/master/sub-departments">Batal</a>
+</form>
+
+{% endblock %}

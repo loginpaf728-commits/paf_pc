@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/css/style.css">
+
+<h2>MASTER SUB-DEPARTMENT</h2>
+
+<div class="form-box">
+    <form action="/master/sub-departments/create" method="POST">
+        <input type="text" name="dept_code" placeholder="Kode Dept" required>
+        <input type="text" name="code" placeholder="Kode Sub" required>
+        <input type="text" name="name" placeholder="Nama Sub-Dept" required>
+        <input type="text" name="pic" placeholder="PIC" required>
+        <input type="text" name="phone" placeholder="No Telepon" required>
+
+        <!-- Tambahan -->
+        <input type="text" name="company_name" placeholder="Nama Perusahaan" required>
+        <textarea name="company_address" placeholder="Alamat Perusahaan" rows="3" required></textarea>
+
+        <button type="submit">Simpan</button>
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Dept</th>
+            <th>Sub-Kode</th>
+            <th>Nama</th>
+            <th>PIC</th>
+            <th>HP</th>
+            <th>Perusahaan</th>
+            <th>Alamat Perusahaan</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sub_depts %}
+        <tr>
+            <td>{{ s.department_code }}</td>
+            <td>{{ s.code }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.pic }}</td>
+            <td>{{ s.phone }}</td>
+            <td>{{ s.company_name }}</td>
+            <td>{{ s.company_address }}</td>
+            <td>
+                <a href="/master/sub-departments/edit/{{ s.id }}" class="btn-action edit">Edit</a>
+                <a href="/master/sub-departments/delete/{{ s.id }}"
+                   class="btn-action delete"
+                   onclick="return confirm('Hapus {{ s.name }}?')">Hapus</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

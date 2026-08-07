@@ -1,0 +1,18 @@
+<link rel="stylesheet" href="/static/css/style.css">
+<div class="section">
+    <h3>Edit Vendor: {{ v.code }}</h3>
+    <form action="/master/vendor/update/{{ v.code }}" method="POST">
+        <div class="form-group">
+            <label>Kode (Readonly)</label>
+            <input type="text" value="{{ v.code }}" class="readonly-field" readonly>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Nama</label><input type="text" name="name" value="{{ v.name }}" required></div>
+            <div class="form-group"><label>PIC</label><input type="text" name="pic" value="{{ v.pic }}"></div>
+            <div class="form-group"><label>Telepon</label><input type="text" name="phone" value="{{ v.phone }}"></div>
+            <div class="form-group"><label>Alamat</label><input type="text" name="address" value="{{ v.address }}"></div>
+        </div>
+        <button type="submit" class="btn btn-blue">Simpan Perubahan</button>
+        <a href="/master/vendor" class="btn" style="background:#ccc;">Batal</a>
+    </form>
+</div>
