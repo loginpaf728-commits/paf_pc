@@ -1,38 +1,93 @@
 {% extends "base.html" %}
+{% block title %}Master Company — PAF Generator{% endblock %}
 
 {% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Master Company</h1>
+        <p class="page-subtitle">Kelola daftar nama dan alamat perusahaan</p>
+    </div>
+</div>
 
-<h2>Master Company</h2>
+<div class="section">
+    <div class="section-header">
+        <span class="section-step">+</span>
+        <div>
+            <h3>Tambah Company</h3>
+            <p class="section-desc">Masukkan kode, nama, dan alamat perusahaan baru</p>
+        </div>
+    </div>
 
-<form action="/master/companies/create" method="POST">
-    <input type="text" name="code" placeholder="Kode" required>
-    <input type="text" name="name" placeholder="Nama Company" required>
-    <input type="text" name="address" placeholder="Alamat" required>
-    <button type="submit">Simpan</button>
-</form>
+    <form action="/master/companies/create" method="POST">
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="company_code">Kode <span class="badge-required">*</span></label>
+                <input type="text" id="company_code" name="code" placeholder="Contoh: HO" required>
+            </div>
+            <div class="form-group">
+                <label for="company_name">Nama Company <span class="badge-required">*</span></label>
+                <input type="text" id="company_name" name="name" placeholder="Nama perusahaan" required>
+            </div>
+            <div class="form-group">
+                <label for="company_address">Alamat <span class="badge-required">*</span></label>
+                <input type="text" id="company_address" name="address" placeholder="Alamat lengkap" required>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Company</button>
+        </div>
+    </form>
+</div>
 
-<table>
-    <thead>
-        <tr>
-            <th>Kode</th>
-            <th>Nama</th>
-            <th>Alamat</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for item in data %}
-        <tr>
-            <td>{{ item.code }}</td>
-            <td>{{ item.name }}</td>
-            <td>{{ item.address }}</td>
-            <td>
-                <a href="/master/companies/edit/{{ item.code }}">Edit</a> |
-                <a href="/master/companies/delete/{{ item.code }}" 
-                   onclick="return confirm('Yakin hapus {{ item.name }}?')">Hapus</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="section">
+    <div class="toolbar">
+        <div>
+            <h3 style="margin: 0; border: none; padding: 0;">Daftar Company</h3>
+            <span class="table-count">{{ data | length }} company terdaftar</span>
+        </div>
+        <input type="text" id="tableSearch" class="search-input" placeholder="Cari company...">
+    </div>
+
+    <div class="table-responsive">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th style="width: 140px;">Kode</th>
+                    <th>Nama</th>
+                    <th>Alamat</th>
+                    <th style="width: 140px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                <tr>
+                    <td><span class="badge-code">{{ item.code }}</span></td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.address }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="/master/companies/edit/{{ item.code }}" class="btn btn-edit btn-sm">Edit</a>
+                            <a href="/master/companies/delete/{{ item.code }}" class="btn btn-delete btn-sm" onclick="return confirm('Yakin hapus {{ item.name }}?')">Hapus</a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">Belum ada data company.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('tableSearch')?.addEventListener('input', function () {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#dataTable tbody tr').forEach(tr => {
+        if (tr.querySelector('.empty-state')) return;
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
 {% endblock %}

@@ -1,36 +1,47 @@
 {% extends "base.html" %}
+{% block title %}Form PAF — PAF Generator{% endblock %}
 
 {% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Form PAF (Preview &amp; Edit)</h1>
+        <p class="page-subtitle">
+            {% if data.quotation_no %}
+                Quotation: <span class="badge-code">{{ data.quotation_no }}</span>
+            {% endif %}
+            {% if data.vendor %}
+                &middot; {{ data.vendor }}
+            {% endif %}
+        </p>
+    </div>
+    <span class="status-pill">● Draft otomatis tersimpan</span>
+</div>
+
 <form action="/generate" method="post" id="pafForm">
-    <input type="hidden" 
-       name="quotation_no" 
-       value="{{ data.quotation_no }}">
+    <input type="hidden" name="quotation_no" value="{{ data.quotation_no }}">
+    <input type="hidden" name="quotation_vendor" value="{{ data.vendor }}">
+    <input type="hidden" name="quotation_date" value="{{ data.date }}">
 
-    <input type="hidden" 
-        name="quotation_vendor" 
-        value="{{ data.vendor }}">
-
-    <input type="hidden" 
-        name="quotation_date" 
-        value="{{ data.date }}">
-    
     {% include "partials/_section_1_requestor.html" %}
     {% include "partials/_section_2_comparison.html" %}
     {% include "partials/_section_3_delivery.html" %}
     {% include "partials/_section_4_purchase.html" %}
     {% include "partials/_section_5_approval.html" %}
 
-    <button type="submit" class="btn btn-generate">⚙️ Generate Word (.docx)</button>
-   <button 
-    type="button"
-    id="pdfBtn"
-    onclick="exportPDF()"
-    class="btn btn-generate">
-    📄 Export PDF
-</button>
+    <div class="action-bar">
+        <span class="action-bar-note">Pastikan seluruh data sudah sesuai sebelum generate dokumen.</span>
+        <div class="action-bar-buttons">
+            <button type="button" id="pdfBtn" onclick="exportPDF()" class="btn btn-export-pdf">
+                📄 Export PDF
+            </button>
+            <button type="submit" class="btn btn-generate">
+                ⚙️ Generate Word (.docx)
+            </button>
+        </div>
+    </div>
 </form>
-<script src="/static/js/autosave.js"></script>
 
+<script src="/static/js/autosave.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     enableAutoSave('pafForm', 'draft_paf_global');
@@ -41,43 +52,35 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="/static/js/sub_department.js?v=2"></script>
 <script src="/static/js/preview.js"></script>
 <script>
-async function exportPDF(){
-
+async function exportPDF() {
     const btn = document.getElementById("pdfBtn");
-
     btn.disabled = true;
     btn.innerHTML = "⏳ Exporting...";
 
+    try {
+        const res = await fetch("/export-pdf", {
+            method: "POST"
+        });
 
-    const res = await fetch("/export-pdf", {
-        method:"POST"
-    });
-
-
-    if(res.ok){
-
-        const blob = await res.blob();
-
-        const url = window.URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "PAF.pdf";
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-    }else{
-
-        alert("Generate Word dulu");
-
+        if (res.ok) {
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "PAF.pdf";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert("Generate Word terlebih dahulu sebelum Export PDF.");
+        }
+    } catch (e) {
+        alert("Gagal melakukan Export PDF. Silakan coba lagi.");
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = "📄 Export PDF";
     }
-
-
-    btn.disabled = false;
-    btn.innerHTML = "📄 Export PDF";
-
 }
 </script>
 {% endblock %}

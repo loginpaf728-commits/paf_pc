@@ -16,12 +16,8 @@ from routers.sub_department import router as sub_dept_router
 from routers.company import router as company_router
 from routers.approval import router as approval_router
 
-# 2. IMPORT SERVICES & DB
+# 2. IMPORT DB
 from database import init_db
-from services.quotation_parser import QuotationParser
-from services.generator import WordGenerator
-
-from fastapi.staticfiles import StaticFiles
 
 
 # 3. INSIALISASI APLIKASI
@@ -37,10 +33,8 @@ templates = Jinja2Templates(directory="templates")
 
 app.mount("/output/sign", StaticFiles(directory="output/sign"), name="signs")
 
-# Inisialisasi Database & Services
+# Inisialisasi Database
 init_db()
-parser = QuotationParser()
-generator = WordGenerator()
 
 # 5. REGISTRASI ROUTER
 import routers.vendor

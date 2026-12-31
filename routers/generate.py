@@ -65,6 +65,25 @@ async def generate_paf(
     delivery_term_manual: str = Form(""), 
     delivery_date_manual: str = Form(""),
 
+    # --- Comparison Q2 & Q3 ---
+    stock_q2: str = Form(""),
+    stock_manual_q2: str = Form(""),
+    top_q2: str = Form(""),
+    top_manual_q2: str = Form(""),
+    delivery_term_q2: str = Form(""),
+    delivery_term_manual_q2: str = Form(""),
+    delivery_date_q2: str = Form(""),
+    delivery_date_manual_q2: str = Form(""),
+
+    stock_q3: str = Form(""),
+    stock_manual_q3: str = Form(""),
+    top_q3: str = Form(""),
+    top_manual_q3: str = Form(""),
+    delivery_term_q3: str = Form(""),
+    delivery_term_manual_q3: str = Form(""),
+    delivery_date_q3: str = Form(""),
+    delivery_date_manual_q3: str = Form(""),
+
     # --- Selection & Reason of Selection ---
     selected_vendor: str = Form(""),
     reason_price: bool = Form(False),
@@ -112,7 +131,8 @@ async def generate_paf(
         })
 
     items = calculate_items(items, vendor_category)
-    summary = calculate_summary(items, vat_type)
+    effective_vat_type = "NOL" if vendor_category == "NON_PPN" else vat_type
+    summary = calculate_summary(items, effective_vat_type)
 
     print("===== CALCULATION DEBUG =====")
     print("Vendor Category:", vendor_category)
@@ -160,6 +180,16 @@ async def generate_paf(
     resolved_delivery_term = delivery_term_manual if delivery_term == "manual" else delivery_term
     resolved_delivery_date = delivery_date_manual if delivery_date == "manual" else delivery_date
 
+    resolved_stock_q2 = stock_manual_q2 if stock_q2 == "manual" else stock_q2
+    resolved_top_q2 = top_manual_q2 if top_q2 == "manual" else top_q2
+    resolved_delivery_term_q2 = delivery_term_manual_q2 if delivery_term_q2 == "manual" else delivery_term_q2
+    resolved_delivery_date_q2 = delivery_date_manual_q2 if delivery_date_q2 == "manual" else delivery_date_q2
+
+    resolved_stock_q3 = stock_manual_q3 if stock_q3 == "manual" else stock_q3
+    resolved_top_q3 = top_manual_q3 if top_q3 == "manual" else top_q3
+    resolved_delivery_term_q3 = delivery_term_manual_q3 if delivery_term_q3 == "manual" else delivery_term_q3
+    resolved_delivery_date_q3 = delivery_date_manual_q3 if delivery_date_q3 == "manual" else delivery_date_q3
+
     print("TOP DITERIMA:", top)
     print("TOP MANUAL DITERIMA:", top_manual)
     print("TOP FINAL:", resolved_top)
@@ -184,6 +214,14 @@ async def generate_paf(
         "top": resolved_top,
         "delivery_term": resolved_delivery_term,  # Gunakan variabel resolved
         "delivery_date": resolved_delivery_date,
+        "stock_q2": resolved_stock_q2,
+        "top_q2": resolved_top_q2,
+        "delivery_term_q2": resolved_delivery_term_q2,
+        "delivery_date_q2": resolved_delivery_date_q2,
+        "stock_q3": resolved_stock_q3,
+        "top_q3": resolved_top_q3,
+        "delivery_term_q3": resolved_delivery_term_q3,
+        "delivery_date_q3": resolved_delivery_date_q3,
         "items": items,
 
         "currency": currency,

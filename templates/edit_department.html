@@ -1,28 +1,30 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Departemen</title>
-   <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}Edit Departemen — PAF Generator{% endblock %}
 
-<div class="card">
-    <h2>Edit Departemen</h2>
-    <form action="/master/departments/update/{{ dept.code }}" method="POST">
-        <label>Kode:</label>
-        <input type="text" value="{{ dept.code }}" readonly>
-        
-        <label>Nama Baru:</label>
-        <input type="text" name="name" value="{{ dept.name }}" required>
-        
-        <div class="actions">
-            <button type="submit">Simpan</button>
-            <a href="/master/departments">Batal</a>
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Edit Departemen</h1>
+            <p class="page-subtitle">Perbarui nama departemen <span class="badge-code">{{ dept.code }}</span></p>
         </div>
-    </form>
-</div>
+    </div>
 
-</body>
-</html>
+    <div class="section">
+        <form action="/master/departments/update/{{ dept.code }}" method="POST">
+            <div class="form-group">
+                <label>Kode Departemen <span class="badge-auto">Readonly</span></label>
+                <input type="text" value="{{ dept.code }}" class="readonly-field" readonly>
+            </div>
+            <div class="form-group">
+                <label for="dept_name">Nama Baru <span class="badge-required">*</span></label>
+                <input type="text" id="dept_name" name="name" value="{{ dept.name }}" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                <a href="/master/departments" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

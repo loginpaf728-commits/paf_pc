@@ -1,59 +1,131 @@
-<style>
-    .navbar {
-        background-color: #2d3748; /* Warna abu-abu gelap lebih elegan */
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 5px 20px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-    
-    .nav-links a {
-        color: #f7fafc;
-        padding: 15px 15px;
-        text-decoration: none;
-        font-family: sans-serif;
-        font-size: 14px;
-        transition: background 0.3s;
-    }
-    
-    .nav-links a:hover {
-        background-color: #4a5568;
-    }
+{% extends "base.html" %}
+{% block title %}Dashboard — PAF Generator{% endblock %}
 
-    .upload-section {
-        background: #e2e8f0;
-        padding: 8px 15px;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .upload-btn {
-        background-color: #38a169;
-        color: white;
-        border: none;
-        padding: 6px 12px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-weight: bold;
-    }
-</style>
+{% block content %}
+<div class="hero-card">
+    <h1>Selamat datang di PAF Generator</h1>
+    <p>Upload file quotation PDF untuk mengekstrak data secara otomatis, lengkapi detail persetujuan, lalu generate dokumen Word (.docx) atau PDF siap cetak.</p>
 
-<div class="navbar">
-    <div class="nav-links">
-        <a href="/master/vendor">Vendor</a>
-        <a href="/master/departments">Dept</a>
-        <a href="/master/sub-departments">Sub-Dept</a>
-        <!-- <a href="/master/companies">Company</a> -->
-        <a href="/master/approvals">Approval</a>
-    </div>
-
-    <div class="upload-section">
-        <form action="/upload" method="post" enctype="multipart/form-data" style="display:flex; align-items:center; gap:10px;">
-            <input type="file" name="file" accept="application/pdf" style="font-size: 12px;">
-            <button type="submit" class="upload-btn">Upload PDF</button>
-        </form>
+    <div class="workflow-steps">
+        <div class="workflow-step">
+            <strong>1. Upload Quotation PDF</strong>
+            Pilih file penawaran vendor dalam format PDF.
+        </div>
+        <div class="workflow-step">
+            <strong>2. Review &amp; Lengkapi</strong>
+            Cek item pembelian, perbandingan vendor, dan approval.
+        </div>
+        <div class="workflow-step">
+            <strong>3. Generate Dokumen</strong>
+            Unduh hasil PAF sebagai file Word (.docx) atau PDF.
+        </div>
     </div>
 </div>
+
+<div class="section">
+    <div class="section-header">
+        <span class="section-step">↑</span>
+        <div>
+            <h3>Upload Quotation PDF</h3>
+            <p class="section-desc">Seret &amp; lepas file PDF atau klik area di bawah untuk mulai membuat PAF baru</p>
+        </div>
+    </div>
+
+    <form action="/upload" method="post" enctype="multipart/form-data" id="homeUploadForm">
+        <label for="pdfFileInput" class="upload-dropzone" id="dropzone">
+            <div class="upload-icon">📄</div>
+            <h4>Pilih atau tarik file PDF Quotation ke sini</h4>
+            <p>Hanya mendukung format file .pdf</p>
+            <span class="file-selected-name" id="selectedFileName"></span>
+            <input type="file" name="file" id="pdfFileInput" accept="application/pdf" required style="display:none;">
+        </label>
+
+        <div class="form-actions" style="justify-content: flex-end;">
+            <button type="submit" id="homeUploadBtn" class="btn btn-success btn-lg">
+                Proses Quotation PDF
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="section">
+    <div class="section-header">
+        <span class="section-step">⚙</span>
+        <div>
+            <h3>Kelola Master Data</h3>
+            <p class="section-desc">Data referensi yang digunakan untuk auto-fill pada formulir PAF</p>
+        </div>
+    </div>
+
+    <div class="grid-4">
+        <a href="/master/vendor" class="quick-card">
+            <span class="quick-card-icon">🏢</span>
+            <h4>Master Vendor</h4>
+            <p>Kelola kode, nama, alamat, PIC, dan telepon vendor.</p>
+        </a>
+        <a href="/master/departments" class="quick-card">
+            <span class="quick-card-icon">🗂️</span>
+            <h4>Master Department</h4>
+            <p>Atur daftar departemen requestor internal.</p>
+        </a>
+        <a href="/master/sub-departments" class="quick-card">
+            <span class="quick-card-icon">📍</span>
+            <h4>Master Sub-Dept</h4>
+            <p>PIC internal, telepon, dan alamat pengiriman perusahaan.</p>
+        </a>
+        <a href="/master/approvals" class="quick-card">
+            <span class="quick-card-icon">✍️</span>
+            <h4>Master Approval</h4>
+            <p>Daftar approver beserta gambar tanda tangan.</p>
+        </a>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('pdfFileInput');
+        const fileNameEl = document.getElementById('selectedFileName');
+        const uploadForm = document.getElementById('homeUploadForm');
+        const uploadBtn = document.getElementById('homeUploadBtn');
+
+        function updateFileName() {
+            if (fileInput.files && fileInput.files.length > 0) {
+                fileNameEl.textContent = 'File dipilih: ' + fileInput.files[0].name;
+            } else {
+                fileNameEl.textContent = '';
+            }
+        }
+
+        fileInput.addEventListener('change', updateFileName);
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', e => {
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                updateFileName();
+            }
+        });
+
+        uploadForm.addEventListener('submit', () => {
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Memproses PDF...';
+        });
+    })();
+</script>
+{% endblock %}

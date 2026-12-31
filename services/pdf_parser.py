@@ -11,12 +11,6 @@ class PDFParser:
                     if page_text:
                         text += page_text + "\n"
                 
-                # --- TAMBAHKAN DEBUG DI SINI ---
-                print("=== DEBUG START: ISI TEKS DARI PDF ===")
-                print(text)
-                print("=== DEBUG END: ISI TEKS DARI PDF ===")
-                # -------------------------------
-
                 return text
 
         except Exception as e:

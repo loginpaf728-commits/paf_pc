@@ -1,14 +1,48 @@
-<h2>Edit Approval</h2>
-<form action="/master/approvals/update/{{ a.id }}" method="POST" enctype="multipart/form-data">
-    <input type="text" name="code_approval" value="{{ a.code_approval }}" required>
-    <input type="text" name="name" value="{{ a.approver_name }}" required>
-    
-    <p>Tanda Tangan Saat Ini:</p>
-    <img src="/{{ a.sign }}" width="100">
-    
-    <label>Ganti Tanda Tangan (Opsional):</label>
-    <input type="file" name="file" accept="image/*">
-    
-    <button type="submit">Simpan</button>
-    <a href="/master/approvals">Batal</a>
-</form>
+{% extends "base.html" %}
+{% block title %}Edit Approval — PAF Generator{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Edit Approval</h1>
+            <p class="page-subtitle">Perbarui data approver <span class="badge-code">{{ a.code_approval }}</span></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <form action="/master/approvals/update/{{ a.id }}" method="POST" enctype="multipart/form-data">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="code_approval">Code Approval <span class="badge-required">*</span></label>
+                    <input type="text" id="code_approval" name="code_approval" value="{{ a.code_approval }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="approver_name">Nama Approver <span class="badge-required">*</span></label>
+                    <input type="text" id="approver_name" name="name" value="{{ a.approver_name }}" required>
+                </div>
+            </div>
+
+            {% if a.sign %}
+            {% set sign_file = a.sign.split('/')[-1] %}
+            <div class="form-group mt-3">
+                <label>Tanda Tangan Saat Ini <span class="badge-code">{{ sign_file }}</span></label>
+                <div>
+                    <img src="/output/sign/{{ sign_file }}" class="sign-preview-lg" alt="Tanda tangan saat ini">
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-group mt-3">
+                <label for="sign_file">Ganti Tanda Tangan (Opsional)</label>
+                <input type="file" id="sign_file" name="file" accept="image/*" style="padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                <a href="/master/approvals" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

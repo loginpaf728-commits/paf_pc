@@ -4,6 +4,7 @@ import shutil
 from fastapi import APIRouter, Form, Request, File, UploadFile
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
+from database import get_db_connection
 from models.approval import get_all_approvals, add_approval, delete_approval, get_approval_by_id, update_approval, get_approvals_by_code, get_all_approvals_with_box
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -27,29 +28,30 @@ async def create_approval(
     name: str = Form(...),
     file: UploadFile = File(...) # Pastikan sudah mengimpor File dan UploadFile
 ):
-    # 1. Simpan file tanda tangan dengan nama unik
+    # 1. Simpan file tanda tangan ke folder lokal output/sign
     extension = os.path.splitext(file.filename)[1]
     save_name = f"{uuid.uuid4()}{extension}"
     file_path = os.path.join(UPLOAD_DIR, save_name)
-    
+
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
-    
-    # 2. Simpan ke database (pastikan fungsi add_approval di model menerima 3 parameter)
-    add_approval(code_approval, name, file_path)
-    
+
+    # 2. Simpan NAMA FILE saja ke database (bukan full path)
+    add_approval(code_approval, name, save_name)
+
     return RedirectResponse(url="/master/approvals", status_code=303)
+
 
 @router.get("/master/approvals/delete/{id}")
 async def delete_approval_route(id: int):
     # 1. Ambil info file dari DB sebelum dihapus
     approval = get_approval_by_id(id)
     if approval and approval['sign']:
-        # 2. Hapus file fisik jika ada
-        if os.path.exists(approval['sign']):
-            os.remove(approval['sign'])
-            
-    # 3. Hapus record dari DB
+        file_path = os.path.join(UPLOAD_DIR, os.path.basename(approval['sign']))
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
+    # 2. Hapus record dari DB
     delete_approval(id)
     return RedirectResponse(url="/master/approvals", status_code=303)
 
@@ -69,15 +71,16 @@ async def update_approval_route(
     name: str = Form(...),
     file: UploadFile = File(None) # File bersifat opsional (bisa kosong)
 ):
-    sign_path = None
+    sign_filename = None
     if file and file.filename:
         extension = os.path.splitext(file.filename)[1]
         save_name = f"{uuid.uuid4()}{extension}"
-        sign_path = os.path.join(UPLOAD_DIR, save_name)
-        with open(sign_path, "wb") as buffer:
+        file_path = os.path.join(UPLOAD_DIR, save_name)
+        with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
-            
-    update_approval(id, code_approval, name, sign_path)
+        sign_filename = save_name
+
+    update_approval(id, code_approval, name, sign_filename)
     return RedirectResponse(url="/master/approvals", status_code=303)
 
 @router.get("/form")
@@ -94,9 +97,10 @@ async def show_form(request: Request):
 
 def get_approval_signers(code_approval):
     conn = get_db_connection()
+    cursor = conn.cursor()
 
-    rows = conn.execute("""
-        SELECT 
+    cursor.execute("""
+        SELECT
             af.box_name,
             a.approver_name,
             a.sign
@@ -105,10 +109,12 @@ def get_approval_signers(code_approval):
             ON af.id = afd.flow_id
         JOIN approvals a
             ON afd.approval_id = a.id
-        WHERE af.code_approval = ?
+        WHERE af.code_approval = %s
         ORDER BY af.box_order, afd.signer_order
-    """, (code_approval,)).fetchall()
+    """, (code_approval,))
+    rows = cursor.fetchall()
 
+    cursor.close()
     conn.close()
 
-    return rows
+    return [dict(r) for r in rows]

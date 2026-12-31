@@ -1,48 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — PAF Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
 </head>
-<body>
+<body class="login-body">
 
-<h2>Masuk</h2>
+    <div class="login-card">
+        <div class="login-header">
+            <span class="brand-icon">PF</span>
+            <h2>PAF Generator</h2>
+            <p>Masukkan password untuk mengakses aplikasi</p>
+        </div>
 
-<input
-    type="password"
-    id="password"
-    placeholder="Masukkan Password">
+        <div id="errorAlert" class="alert alert-danger" style="display:none;"></div>
 
-<button onclick="login()">
-    Login
-</button>
+        <form id="loginForm" onsubmit="login(event)">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Masukkan password..."
+                        autocomplete="current-password"
+                        required
+                        autofocus
+                    >
+                    <button type="button" class="password-toggle" id="togglePwd" onclick="togglePassword()" title="Tampilkan password">
+                        Lihat
+                    </button>
+                </div>
+            </div>
 
-<script>
-async function login(){
+            <button type="submit" id="loginBtn" class="btn btn-primary btn-lg" style="width:100%; margin-top: 8px;">
+                Masuk
+            </button>
+        </form>
+    </div>
 
-    const form = new FormData();
-    form.append(
-        "password",
-        document.getElementById("password").value
-    );
+    <script>
+        function togglePassword() {
+            const input = document.getElementById("password");
+            const btn = document.getElementById("togglePwd");
+            if (input.type === "password") {
+                input.type = "text";
+                btn.textContent = "Tutup";
+            } else {
+                input.type = "password";
+                btn.textContent = "Lihat";
+            }
+        }
 
-    const res = await fetch("/login",{
-        method:"POST",
-        body:form
-    });
+        async function login(event) {
+            event.preventDefault();
+            const btn = document.getElementById("loginBtn");
+            const err = document.getElementById("errorAlert");
+            err.style.display = "none";
 
-    if(res.ok){
+            btn.disabled = true;
+            btn.textContent = "Memeriksa...";
 
-        localStorage.setItem("loggedIn","true");
-        window.location.href="/";
+            try {
+                const form = new FormData();
+                form.append("password", document.getElementById("password").value);
 
-    }else{
+                const res = await fetch("/login", {
+                    method: "POST",
+                    body: form
+                });
 
-        alert("Password salah");
-
-    }
-}
-</script>
+                if (res.ok) {
+                    localStorage.setItem("loggedIn", "true");
+                    window.location.href = "/";
+                } else {
+                    err.textContent = "Password yang Anda masukkan salah. Silakan coba lagi.";
+                    err.style.display = "block";
+                    document.getElementById("password").focus();
+                }
+            } catch (e) {
+                err.textContent = "Gagal terhubung ke server. Periksa koneksi Anda.";
+                err.style.display = "block";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Masuk";
+            }
+        }
+    </script>
 
 </body>
 </html>

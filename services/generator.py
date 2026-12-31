@@ -87,6 +87,9 @@ class WordGenerator:
             elif row_text.strip() == "TOTAL" and total_idx is None:
                 total_idx = i
 
+        if header_end is None:
+            raise ValueError("Header kolom 'No' tidak ditemukan pada tabel item di template Word.")
+
         first_item_row = header_end + 1
         return first_item_row, subtotal_idx, vat_idx, total_idx
 
@@ -120,7 +123,7 @@ class WordGenerator:
         final_doc = Document(temp_path)
         target_table = None
         for table in final_doc.tables:
-            if len(table.rows) > 0 and "No" in table.rows[0].cells[0].text:
+            if len(table.rows) > 0 and table.rows[0].cells[0].text.strip() == "No":
                 target_table = table
                 break
 

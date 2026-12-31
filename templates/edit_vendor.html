@@ -1,18 +1,44 @@
-<link rel="stylesheet" href="/static/css/style.css">
-<div class="section">
-    <h3>Edit Vendor: {{ v.code }}</h3>
-    <form action="/master/vendor/update/{{ v.code }}" method="POST">
-        <div class="form-group">
-            <label>Kode (Readonly)</label>
-            <input type="text" value="{{ v.code }}" class="readonly-field" readonly>
+{% extends "base.html" %}
+{% block title %}Edit Vendor — PAF Generator{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Edit Vendor</h1>
+            <p class="page-subtitle">Perbarui informasi vendor <span class="badge-code">{{ v.code }}</span></p>
         </div>
-        <div class="grid-2">
-            <div class="form-group"><label>Nama</label><input type="text" name="name" value="{{ v.name }}" required></div>
-            <div class="form-group"><label>PIC</label><input type="text" name="pic" value="{{ v.pic }}"></div>
-            <div class="form-group"><label>Telepon</label><input type="text" name="phone" value="{{ v.phone }}"></div>
-            <div class="form-group"><label>Alamat</label><input type="text" name="address" value="{{ v.address }}"></div>
-        </div>
-        <button type="submit" class="btn btn-blue">Simpan Perubahan</button>
-        <a href="/master/vendor" class="btn" style="background:#ccc;">Batal</a>
-    </form>
+    </div>
+
+    <div class="section">
+        <form action="/master/vendor/update/{{ v.code }}" method="POST">
+            <div class="form-group">
+                <label>Kode Vendor <span class="badge-auto">Readonly</span></label>
+                <input type="text" value="{{ v.code }}" class="readonly-field" readonly>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="vendor_name">Nama Vendor <span class="badge-required">*</span></label>
+                    <input type="text" id="vendor_name" name="name" value="{{ v.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="vendor_pic">PIC</label>
+                    <input type="text" id="vendor_pic" name="pic" value="{{ v.pic }}">
+                </div>
+                <div class="form-group">
+                    <label for="vendor_phone">Telepon</label>
+                    <input type="text" id="vendor_phone" name="phone" value="{{ v.phone }}">
+                </div>
+                <div class="form-group">
+                    <label for="vendor_address">Alamat</label>
+                    <input type="text" id="vendor_address" name="address" value="{{ v.address }}">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                <a href="/master/vendor" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
 </div>
+{% endblock %}

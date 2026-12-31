@@ -1,35 +1,52 @@
 {% extends "base.html" %}
+{% block title %}Edit Sub-Department — PAF Generator{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="/static/css/style.css">
+<div class="container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Edit Sub-Department</h1>
+            <p class="page-subtitle">Perbarui data sub-department <span class="badge-code">{{ s.code }}</span></p>
+        </div>
+    </div>
 
-<h2>EDIT SUB-DEPARTMENT</h2>
-
-<form action="/master/sub-departments/update/{{ s.id }}" method="POST">
-    <input type="text" name="dept_code" value="{{ s.department_code }}" placeholder="Kode Dept" required>
-
-    <input type="text" name="code" value="{{ s.code }}" placeholder="Kode Sub" required>
-
-    <input type="text" name="name" value="{{ s.name }}" placeholder="Nama Sub-Dept" required>
-
-    <input type="text" name="pic" value="{{ s.pic }}" placeholder="PIC" required>
-
-    <input type="text" name="phone" value="{{ s.phone }}" placeholder="No Telepon" required>
-
-    <!-- Tambahan -->
-    <input type="text"
-           name="company_name"
-           value="{{ s.company_name }}"
-           placeholder="Nama Perusahaan"
-           required>
-
-    <textarea name="company_address"
-              placeholder="Alamat Perusahaan"
-              rows="4"
-              required>{{ s.company_address }}</textarea>
-
-    <button type="submit">Update</button>
-    <a href="/master/sub-departments">Batal</a>
-</form>
-
+    <div class="section">
+        <form action="/master/sub-departments/update/{{ s.id }}" method="POST">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="dept_code">Kode Dept <span class="badge-required">*</span></label>
+                    <input type="text" id="dept_code" name="dept_code" value="{{ s.department_code }}" placeholder="Kode Dept" required>
+                </div>
+                <div class="form-group">
+                    <label for="sub_code">Kode Sub-Dept <span class="badge-required">*</span></label>
+                    <input type="text" id="sub_code" name="code" value="{{ s.code }}" placeholder="Kode Sub" required>
+                </div>
+                <div class="form-group grid-span-2">
+                    <label for="sub_name">Nama Sub-Dept <span class="badge-required">*</span></label>
+                    <input type="text" id="sub_name" name="name" value="{{ s.name }}" placeholder="Nama Sub-Dept" required>
+                </div>
+                <div class="form-group">
+                    <label for="sub_pic">PIC <span class="badge-required">*</span></label>
+                    <input type="text" id="sub_pic" name="pic" value="{{ s.pic }}" placeholder="PIC" required>
+                </div>
+                <div class="form-group">
+                    <label for="sub_phone">No Telepon <span class="badge-required">*</span></label>
+                    <input type="text" id="sub_phone" name="phone" value="{{ s.phone }}" placeholder="No Telepon" required>
+                </div>
+                <div class="form-group grid-span-2">
+                    <label for="company_name">Nama Perusahaan <span class="badge-required">*</span></label>
+                    <input type="text" id="company_name" name="company_name" value="{{ s.company_name }}" placeholder="Nama Perusahaan" required>
+                </div>
+            </div>
+            <div class="form-group mt-3">
+                <label for="company_address">Alamat Perusahaan <span class="badge-required">*</span></label>
+                <textarea id="company_address" name="company_address" placeholder="Alamat Perusahaan" rows="4" required>{{ s.company_address }}</textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                <a href="/master/sub-departments" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

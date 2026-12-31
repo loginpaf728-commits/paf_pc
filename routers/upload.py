@@ -12,7 +12,7 @@ parser = QuotationParser()
 
 
 @router.post("/upload")
-async def upload_file(request: Request, file: UploadFile = File(...)):
+def upload_file(request: Request, file: UploadFile = File(...)):
 
     if not file.filename.lower().endswith(".pdf"):
         return templates.TemplateResponse(

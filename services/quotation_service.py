@@ -2,27 +2,27 @@ from database import get_db_connection
 
 
 def save_quotation(data, pdf_path=None):
-
     conn = get_db_connection()
     cursor = conn.cursor()
 
     quotation_no = data.get("quotation_no")
 
-    # cek apakah quotation sudah ada
+    # Cek apakah quotation sudah ada
     cursor.execute("""
-        SELECT id 
+        SELECT id
         FROM quotations
-        WHERE quotation_no = ?
+        WHERE quotation_no = %s
     """, (quotation_no,))
 
     existing = cursor.fetchone()
 
     if existing:
+        quotation_id = existing["id"]
+        cursor.close()
         conn.close()
-        return existing[0]
+        return quotation_id
 
-
-    # simpan header quotation
+    # Simpan header quotation & ambil ID yang baru dibuat
     cursor.execute("""
         INSERT INTO quotations (
             vendor,
@@ -33,7 +33,8 @@ def save_quotation(data, pdf_path=None):
             total,
             pdf_path
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        RETURNING id
     """, (
         data.get("vendor"),
         quotation_no,
@@ -44,12 +45,10 @@ def save_quotation(data, pdf_path=None):
         pdf_path
     ))
 
-    quotation_id = cursor.lastrowid
+    quotation_id = cursor.fetchone()["id"]
 
-
-    # simpan item
+    # Simpan item
     for item in data.get("items", []):
-
         cursor.execute("""
             INSERT INTO quotation_items (
                 quotation_id,
@@ -62,7 +61,7 @@ def save_quotation(data, pdf_path=None):
                 discount,
                 total
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (
             quotation_id,
             item.get("code", ""),
@@ -75,8 +74,8 @@ def save_quotation(data, pdf_path=None):
             item.get("total")
         ))
 
-
     conn.commit()
+    cursor.close()
     conn.close()
 
     return quotation_id

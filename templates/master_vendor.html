@@ -1,62 +1,105 @@
 {% extends "base.html" %}
+{% block title %}Master Vendor — PAF Generator{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="/static/css/style.css">
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Master Vendor</title>
-</head>
-<body>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Master Vendor</h1>
+        <p class="page-subtitle">Kelola data vendor, alamat, PIC, dan nomor telepon untuk auto-fill PAF</p>
+    </div>
+</div>
 
-    <h2>MASTER VENDOR</h2>
+<div class="section">
+    <div class="section-header">
+        <span class="section-step">+</span>
+        <div>
+            <h3>Tambah Vendor</h3>
+            <p class="section-desc">Lengkapi informasi vendor baru di bawah ini</p>
+        </div>
+    </div>
 
-    <section>
-        <h3>+ Tambah Vendor</h3>
-        <form action="/master/vendor/create" method="POST">
-            <input type="text" name="code" placeholder="Kode (Contoh: V001)" required>
-            <input type="text" name="name" placeholder="Nama Vendor" required>
-            <input type="text" name="address" placeholder="Alamat">
-            <input type="text" name="pic" placeholder="PIC">
-            <input type="text" name="phone" placeholder="Telepon">
-            <button type="submit">Simpan</button>
-        </form>
-    </section>
+    <form action="/master/vendor/create" method="POST">
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="vendor_code">Kode Vendor <span class="badge-required">*</span></label>
+                <input type="text" id="vendor_code" name="code" placeholder="Contoh: V001" required>
+            </div>
+            <div class="form-group">
+                <label for="vendor_name">Nama Vendor <span class="badge-required">*</span></label>
+                <input type="text" id="vendor_name" name="name" placeholder="Nama lengkap vendor" required>
+            </div>
+            <div class="form-group">
+                <label for="vendor_pic">PIC</label>
+                <input type="text" id="vendor_pic" name="pic" placeholder="Nama kontak PIC">
+            </div>
+            <div class="form-group">
+                <label for="vendor_phone">Telepon</label>
+                <input type="text" id="vendor_phone" name="phone" placeholder="Contoh: 0812xxxx / 021xxxx">
+            </div>
+            <div class="form-group grid-span-2">
+                <label for="vendor_address">Alamat</label>
+                <input type="text" id="vendor_address" name="address" placeholder="Alamat lengkap vendor">
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Vendor</button>
+        </div>
+    </form>
+</div>
 
-    <hr>
+<div class="section">
+    <div class="toolbar">
+        <div>
+            <h3 style="margin: 0; border: none; padding: 0;">Daftar Vendor</h3>
+            <span class="table-count">{{ vendors | length }} vendor terdaftar</span>
+        </div>
+        <input type="text" id="tableSearch" class="search-input" placeholder="Cari vendor...">
+    </div>
 
-    <section>
-        <h3>Daftar Vendor</h3>
-        <table border="1" cellpadding="5">
+    <div class="table-responsive">
+        <table id="dataTable">
             <thead>
                 <tr>
                     <th>Kode</th>
-                    <th>Nama</th>
+                    <th>Nama Vendor</th>
                     <th>Alamat</th>
                     <th>PIC</th>
                     <th>Telepon</th>
-                    <th>Aksi</th>
+                    <th style="width: 140px;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 {% for v in vendors %}
                 <tr>
-                    <td>{{ v.code }}</td>
-                    <td>{{ v.name }}</td>
-                    <td>{{ v.address }}</td>
-                    <td>{{ v.pic }}</td>
-                    <td>{{ v.phone }}</td>
+                    <td><span class="badge-code">{{ v.code }}</span></td>
+                    <td><strong>{{ v.name }}</strong></td>
+                    <td>{{ v.address or '-' }}</td>
+                    <td>{{ v.pic or '-' }}</td>
+                    <td>{{ v.phone or '-' }}</td>
                     <td>
-                        <a href="/master/vendor/delete/{{ v.code }}">Hapus</a>
-                        <a href="/master/vendor/edit/{{ v.code }}">Edit</a>
+                        <div class="table-actions">
+                            <a href="/master/vendor/edit/{{ v.code }}" class="btn btn-edit btn-sm">Edit</a>
+                            <a href="/master/vendor/delete/{{ v.code }}" class="btn btn-delete btn-sm" onclick="return confirm('Hapus vendor {{ v.name }}?')">Hapus</a>
+                        </div>
                     </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">Belum ada data vendor.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-    </section>
+    </div>
+</div>
 
-</body>
-</html>
+<script>
+document.getElementById('tableSearch')?.addEventListener('input', function () {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#dataTable tbody tr').forEach(tr => {
+        if (tr.querySelector('.empty-state')) return;
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
 {% endblock %}
