@@ -329,7 +329,8 @@ async def generate_paf(
 
     return FileResponse(
         path=output_path,
-        filename=f"{base_filename}.docx"
+        filename=f"{base_filename}.docx",
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
 
 @router.post("/export-pdf")
