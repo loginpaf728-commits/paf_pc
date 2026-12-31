@@ -77,7 +77,3 @@ async def edit_dept_page(request: Request, code: str):
         name="edit_department.html", 
         context={"request": request, "dept": dept}
     )
-@router.post("/master/departments/update/{old_code}")
-async def update_dept(old_code: str, code: str = Form(...), name: str = Form(...)):
-    update_department_by_code(old_code, code, name)
-    return RedirectResponse(url="/master/departments", status_code=303)

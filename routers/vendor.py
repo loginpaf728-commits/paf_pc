@@ -29,14 +29,24 @@ async def api_get_vendor(code: str):
 # --- Route untuk Create ---
 @router.post("/master/vendor/create")
 async def create_vendor(
-    code: str = Form(...), 
-    name: str = Form(...), 
-    address: str = Form(...), 
-    pic: str = Form(...), 
-    phone: str = Form(...)
+    request: Request,
+    code: str = Form(...),
+    name: str = Form(...),
+    address: str = Form(""),
+    pic: str = Form(""),
+    phone: str = Form("")
 ):
+    if get_vendor_by_code(code):
+        return templates.TemplateResponse(
+            request=request,
+            name="master_vendor.html",
+            context={
+                "request": request,
+                "vendors": get_all_vendors(),
+                "error": f"Kode vendor '{code}' sudah terdaftar!"
+            }
+        )
     add_vendor(code, name, address, pic, phone)
-    # Gunakan status_code 303 untuk redirect setelah POST
     return RedirectResponse(url="/master/vendor", status_code=303)
 
 @router.get("/master/vendor/delete/{code}")
@@ -57,11 +67,11 @@ async def edit_vendor_page(request: Request, code: str):
 
 @router.post("/master/vendor/update/{code}")
 async def update_vendor_route(
-    code: str, 
-    name: str = Form(...), 
-    address: str = Form(...), 
-    pic: str = Form(...), 
-    phone: str = Form(...)
+    code: str,
+    name: str = Form(...),
+    address: str = Form(""),
+    pic: str = Form(""),
+    phone: str = Form("")
 ):
     update_vendor(code, name, address, pic, phone)
     return RedirectResponse(url="/master/vendor", status_code=303)

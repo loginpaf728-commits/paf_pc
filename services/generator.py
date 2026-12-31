@@ -1,13 +1,14 @@
 import os
+import shutil
 import subprocess
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from docxtpl import DocxTemplate, InlineImage
 from docx import Document
-from docx.shared import Mm
+from docx.shared import Mm, Cm, Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.text import WD_TAB_ALIGNMENT
-from docx.shared import Cm
 
 def format_date(date_str):
     try:
@@ -49,14 +50,20 @@ class WordGenerator:
         cell.text = ""
         paragraph = cell.paragraphs[0]
         paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        paragraph.paragraph_format.left_indent = Cm(0)
+        paragraph.paragraph_format.right_indent = Cm(0)
 
         width = cell.width or Cm(3.0)
+        # Kurangi margin kiri+kanan sel (~0.38 cm) + buffer agar angka tidak keluar garis tabel
+        tab_pos = max(width - Cm(0.45), Cm(1.5))
         tab_stops = paragraph.paragraph_format.tab_stops
-        tab_stops.add_tab_stop(width, WD_TAB_ALIGNMENT.RIGHT)
+        tab_stops.clear_all()
+        tab_stops.add_tab_stop(tab_pos, WD_TAB_ALIGNMENT.RIGHT)
 
         formatted_price = format_amount(amount, currency)
         run = paragraph.add_run(f"{currency}\t{formatted_price}")
         run.font.name = 'Calibri'
+        run.font.size = Pt(9) if len(formatted_price) >= 10 else Pt(10)
         if bold:
             run.font.bold = True
 
@@ -135,13 +142,14 @@ class WordGenerator:
 
             items = data.get("items", [])
             if len(items) > max_items:
-                # kalau item lebih banyak dari baris yang tersedia di template,
-                # mending ributin di awal daripada nulis ke baris SUB-TOTAL/VAT/TOTAL
-                raise ValueError(
-                    f"Item ada {len(items)}, tapi template cuma nyediain "
-                    f"{max_items} baris kosong. Tambahin baris kosong di "
-                    f"template dulu, atau kurangin jumlah item."
-                )
+                # Tambah baris otomatis dengan menduplikasi baris item terakhir sebelum SUB-TOTAL
+                extra_rows = len(items) - max_items
+                template_tr = target_table.rows[subtotal_idx - 1]._tr
+                subtotal_tr = target_table.rows[subtotal_idx]._tr
+                for _ in range(extra_rows):
+                    new_tr = deepcopy(template_tr)
+                    subtotal_tr.addprevious(new_tr)
+                first_item_row, subtotal_idx, vat_idx, total_idx = self._find_table_rows(target_table)
 
             for i, item in enumerate(items):
                 row = target_table.rows[first_item_row + i]
@@ -196,8 +204,13 @@ class WordGenerator:
 
 def convert_docx_to_pdf(docx_path):
     output_dir = os.path.dirname(docx_path)
+    soffice_bin = (
+        shutil.which("soffice")
+        or shutil.which("libreoffice")
+        or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+    )
     subprocess.run([
-        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+        soffice_bin,
         "--headless",
         "--norestore",
         "--nofirststartwizard",

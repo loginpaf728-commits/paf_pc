@@ -1,13 +1,24 @@
-import subprocess
 import os
+import shutil
+import subprocess
+
+
+def _get_soffice_bin():
+    return (
+        shutil.which("soffice")
+        or shutil.which("libreoffice")
+        or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+    )
 
 
 def convert_docx_to_pdf(docx_path):
     output_dir = os.path.dirname(docx_path)
 
     subprocess.run([
-        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+        _get_soffice_bin(),
         "--headless",
+        "--norestore",
+        "--nofirststartwizard",
         "--convert-to",
         "pdf",
         "--outdir",
@@ -15,6 +26,4 @@ def convert_docx_to_pdf(docx_path):
         docx_path
     ])
 
-    pdf_path = docx_path.replace(".docx", ".pdf")
-
-    return pdf_path
+    return docx_path.replace(".docx", ".pdf")

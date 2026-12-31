@@ -34,8 +34,19 @@ def upload_file(request: Request, file: UploadFile = File(...)):
 
     # Gemini / Regex parsing
     data = parser.parse(pdf_path)
-    
+    warning = None
 
+    if not data:
+        data = {
+            "vendor": "",
+            "quotation_no": "",
+            "date": "",
+            "subtotal": 0,
+            "vat": 0,
+            "total": 0,
+            "items": []
+        }
+        warning = "Teks PDF tidak terbaca otomatis (kemungkinan PDF hasil scan/gambar). Silakan isi detail pembelian secara manual."
 
     return templates.TemplateResponse(
         request=request,
@@ -43,6 +54,7 @@ def upload_file(request: Request, file: UploadFile = File(...)):
         context={
             "request": request,
             "data": data,
-            "pdf_path": pdf_path
+            "pdf_path": pdf_path,
+            "warning": warning
         }
     )

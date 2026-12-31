@@ -17,6 +17,12 @@
     <span class="status-pill">● Draft otomatis tersimpan</span>
 </div>
 
+{% if warning %}
+<div class="alert alert-info">
+    <strong>Info:</strong> {{ warning }}
+</div>
+{% endif %}
+
 <form action="/generate" method="post" id="pafForm">
     <input type="hidden" name="quotation_no" value="{{ data.quotation_no }}">
     <input type="hidden" name="quotation_vendor" value="{{ data.vendor }}">
@@ -44,7 +50,8 @@
 <script src="/static/js/autosave.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    enableAutoSave('pafForm', 'draft_paf_global');
+    const draftKey = 'draft_paf_' + ({{ (data.quotation_no or 'new') | tojson }});
+    enableAutoSave('pafForm', draftKey);
 });
 </script>
 <script src="/static/js/vendor.js"></script>
@@ -67,7 +74,20 @@ async function exportPDF() {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "PAF.pdf";
+
+            let filename = "PAF.pdf";
+            const disposition = res.headers.get("Content-Disposition");
+            if (disposition) {
+                const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+                const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+                if (utf8Match) {
+                    filename = decodeURIComponent(utf8Match[1]);
+                } else if (plainMatch) {
+                    filename = plainMatch[1];
+                }
+            }
+
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             a.remove();

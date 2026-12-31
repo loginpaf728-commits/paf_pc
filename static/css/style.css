@@ -471,6 +471,18 @@ textarea::placeholder {
     color: #94a3b8;
 }
 
+/* Hilangkan tombol panah atas/bawah pada input angka */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
 .readonly-field,
 input[readonly],
 textarea[readonly] {

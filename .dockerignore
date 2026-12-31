@@ -1,0 +1,12 @@
+venv/
+.venv/
+.env
+.git/
+__pycache__/
+*.pyc
+.DS_Store
+database.db
+uploads/.parse_cache.json
+output/hasil.docx
+output/hasil.pdf
+output/temp_paf.docx

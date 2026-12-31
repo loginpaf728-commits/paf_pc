@@ -15,7 +15,7 @@ pdfminer.six==20260107
 pypdfium2==5.11.0
 Pillow==12.3.0
 
-google-generativeai
+google-genai
 requests==2.32.4
 psycopg2-binary
 

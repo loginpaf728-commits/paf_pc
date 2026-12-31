@@ -29,10 +29,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 String(today.getDate()).padStart(2, '0');
         }
 
-        mainDate.addEventListener('change', function() {
+        const syncApprovalDates = () => {
             document.querySelectorAll('.auto-date')
-                .forEach(el => el.value = this.value);
-        });
+                .forEach(el => el.value = mainDate.value);
+        };
+
+        syncApprovalDates();
+        mainDate.addEventListener('change', syncApprovalDates);
     }
 
 

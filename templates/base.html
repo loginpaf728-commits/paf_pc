@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PAF Generator{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/style.css?v=2">
 </head>
 
@@ -60,6 +61,13 @@
                 }
             });
         })();
+
+        // Cegah angka berubah tidak sengaja saat scroll di input type="number"
+        document.addEventListener('wheel', function () {
+            if (document.activeElement && document.activeElement.type === 'number') {
+                document.activeElement.blur();
+            }
+        }, { passive: true });
     </script>
 </body>
 </html>

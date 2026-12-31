@@ -245,11 +245,11 @@ document.addEventListener('DOMContentLoaded', function () {
     calculatePurchase();
     updateComparisonPreviews();
 
-    // Pastikan qty/price yang kosong diisi 0 tepat saat submit agar FastAPI tidak error 422
+    // Pastikan qty/price/value yang kosong diisi 0 tepat saat submit agar FastAPI tidak error 422
     const pafForm = document.getElementById('pafForm');
     if (pafForm) {
         pafForm.addEventListener('submit', function () {
-            document.querySelectorAll('.calc-qty, .calc-price').forEach(input => {
+            document.querySelectorAll('.calc-qty, .calc-price, input[name="value_q1"], input[name="value_q2"], input[name="value_q3"]').forEach(input => {
                 if (input.value.trim() === '') {
                     input.value = '0';
                 }

@@ -16,6 +16,13 @@ import re
 router = APIRouter()
 generator = WordGenerator()
 
+def _to_float(val, default=0.0):
+    try:
+        return float(val) if val not in (None, "") else default
+    except (TypeError, ValueError):
+        return default
+
+
 @router.post("/generate")
 async def generate_paf(
     # --- Data Tabel Item (List) ---
@@ -31,9 +38,9 @@ async def generate_paf(
     vendor_q1: str = Form(""),
     vendor_q2: str = Form(""),
     vendor_q3: str = Form(""),
-    value_q1: float = Form(0.0),
-    value_q2: float = Form(0.0),
-    value_q3: float = Form(0.0),
+    value_q1: str = Form("0"),
+    value_q2: str = Form("0"),
+    value_q3: str = Form("0"),
 
     # --- Informasi Dokumen ---
     paf_number: str = Form(...),
@@ -197,6 +204,10 @@ async def generate_paf(
     # 3. Struktur Final untuk Word
     # NOTE: key-key di sini HARUS persis sama dengan nama placeholder {{ }}
     # di dalam template PAF_3.docx, kalau tidak docxtpl akan render kosong.
+    val_q1 = _to_float(value_q1)
+    val_q2 = _to_float(value_q2)
+    val_q3 = _to_float(value_q3)
+
     final_data = {
         "paf_number": paf_number,
         "mr_number": mr_number,
@@ -246,9 +257,9 @@ async def generate_paf(
         "vendor_q1": vendor_q1_name,
         "vendor_q2": vendor_q2_name,
         "vendor_q3": vendor_q3_name,
-        "value_q1": format_with_currency(value_q1, currency) if value_q1 else "",
-        "value_q2": format_with_currency(value_q2, currency) if value_q2 else "",
-        "value_q3": format_with_currency(value_q3, currency) if value_q3 else "",
+        "value_q1": format_with_currency(val_q1, currency) if val_q1 else "",
+        "value_q2": format_with_currency(val_q2, currency) if val_q2 else "",
+        "value_q3": format_with_currency(val_q3, currency) if val_q3 else "",
 
         # Approval — nama & tanggal ditampilkan sebagai teks di docx
         "person_1": person_1,
@@ -282,7 +293,7 @@ async def generate_paf(
 
     quotation_data = {
         "vendor": vendor_parts[0],
-        "quotation_no": "",
+        "quotation_no": quotation_no,
         "date": date,
         "subtotal": subtotal,
         "vat": vat,
@@ -309,29 +320,42 @@ async def generate_paf(
     # Opsional: ganti karakter yang tidak aman untuk nama file
     vendor_filename = re.sub(r'[\\/:*?"<>|]', '', vendor_filename)
 
+    base_filename = f"{paf_number.replace('/', '-')}-{vendor_filename}".strip("-")
+    if not base_filename:
+        base_filename = "PAF"
+
+    with open(os.path.join(output_dir, ".last_filename.txt"), "w", encoding="utf-8") as f:
+        f.write(base_filename)
+
     return FileResponse(
         path=output_path,
-        filename=f"{paf_number.replace('/', '-')}-{vendor_filename}.docx"
+        filename=f"{base_filename}.docx"
     )
 
 @router.post("/export-pdf")
 async def export_pdf():
+    from fastapi.responses import JSONResponse
 
     docx_path = "output/hasil.docx"
 
     if not os.path.exists(docx_path):
-        return {
-            "error":"File Word belum dibuat"
-        }
+        return JSONResponse(
+            status_code=400,
+            content={"error": "File Word belum dibuat"}
+        )
 
+    pdf_path = convert_docx_to_pdf(docx_path)
 
-    pdf_path = convert_docx_to_pdf(
-        docx_path
-    )
-
+    base_filename = "PAF"
+    meta_path = os.path.join("output", ".last_filename.txt")
+    if os.path.exists(meta_path):
+        with open(meta_path, "r", encoding="utf-8") as f:
+            saved_name = f.read().strip()
+            if saved_name:
+                base_filename = saved_name
 
     return FileResponse(
         path=pdf_path,
-        filename="PAF.pdf",
+        filename=f"{base_filename}.pdf",
         media_type="application/pdf"
     )
