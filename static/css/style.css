@@ -1043,6 +1043,33 @@ tbody tr:hover {
     color: var(--primary);
 }
 
+.mobile-file-input {
+    margin-top: 16px;
+    max-width: 100%;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.mobile-file-input::file-selector-button {
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.upload-submit-row {
+    justify-content: flex-end;
+}
+
 .quick-card {
     display: flex;
     flex-direction: column;
@@ -1276,5 +1303,18 @@ tbody tr:hover {
 
     .nav-upload-form input[type="file"] {
         max-width: 140px;
+    }
+
+    .navbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .nav-upload-form {
+        display: none;
+    }
+
+    .upload-submit-row .btn {
+        width: 100%;
     }
 }

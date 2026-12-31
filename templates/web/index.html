@@ -32,21 +32,22 @@
     </div>
 
     <form action="/upload" method="post" enctype="multipart/form-data" id="homeUploadForm">
-        <div class="upload-dropzone" id="dropzone" style="position: relative;">
+        <div class="upload-dropzone" id="dropzone">
             <div class="upload-icon">📄</div>
             <h4>Pilih atau tarik file PDF Quotation ke sini</h4>
-            <p>Tap area ini untuk memilih file .pdf</p>
-            <span class="file-selected-name" id="selectedFileName"></span>
+            <p>Mendukung desktop &amp; browser HP (Android / iPhone)</p>
             <input
                 type="file"
                 name="file"
                 id="pdfFileInput"
                 accept=".pdf,application/pdf"
-                style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:2;"
+                class="mobile-file-input"
+                required
             >
+            <span class="file-selected-name" id="selectedFileName"></span>
         </div>
 
-        <div class="form-actions" style="justify-content: flex-end;">
+        <div class="form-actions upload-submit-row">
             <button type="submit" id="homeUploadBtn" class="btn btn-success btn-lg">
                 Proses Quotation PDF
             </button>
