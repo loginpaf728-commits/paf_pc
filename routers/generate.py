@@ -345,7 +345,13 @@ async def export_pdf():
             content={"error": "File Word belum dibuat"}
         )
 
-    pdf_path = convert_docx_to_pdf(docx_path)
+    try:
+        pdf_path = convert_docx_to_pdf(docx_path)
+    except FileNotFoundError:
+        return JSONResponse(
+            status_code=501,
+            content={"error": "Export PDF membutuhkan LibreOffice (tidak tersedia di Vercel Serverless). Gunakan Generate Word (.docx) atau deploy lewat Docker di Railway/Render."}
+        )
 
     base_filename = "PAF"
     meta_path = os.path.join(output_dir, ".last_filename.txt")

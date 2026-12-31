@@ -93,7 +93,8 @@ async function exportPDF() {
             a.remove();
             window.URL.revokeObjectURL(url);
         } else {
-            alert("Generate Word terlebih dahulu sebelum Export PDF.");
+            const errData = await res.json().catch(() => null);
+            alert(errData?.error || "Gagal melakukan Export PDF.");
         }
     } catch (e) {
         alert("Gagal melakukan Export PDF. Silakan coba lagi.");
