@@ -24,9 +24,10 @@ def upload_file(request: Request, file: UploadFile = File(...)):
             }
         )
 
-    os.makedirs("uploads", exist_ok=True)
+    upload_dir = "/tmp/uploads" if os.environ.get("VERCEL") else "uploads"
+    os.makedirs(upload_dir, exist_ok=True)
 
-    pdf_path = os.path.join("uploads", file.filename)
+    pdf_path = os.path.join(upload_dir, os.path.basename(file.filename))
 
     with open(pdf_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)

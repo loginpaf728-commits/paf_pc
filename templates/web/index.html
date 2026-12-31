@@ -32,12 +32,18 @@
     </div>
 
     <form action="/upload" method="post" enctype="multipart/form-data" id="homeUploadForm">
-        <label for="pdfFileInput" class="upload-dropzone" id="dropzone">
+        <label for="pdfFileInput" class="upload-dropzone" id="dropzone" style="position: relative;">
             <div class="upload-icon">📄</div>
             <h4>Pilih atau tarik file PDF Quotation ke sini</h4>
             <p>Hanya mendukung format file .pdf</p>
             <span class="file-selected-name" id="selectedFileName"></span>
-            <input type="file" name="file" id="pdfFileInput" accept="application/pdf" required style="display:none;">
+            <input
+                type="file"
+                name="file"
+                id="pdfFileInput"
+                accept=".pdf,application/pdf"
+                style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;"
+            >
         </label>
 
         <div class="form-actions" style="justify-content: flex-end;">
@@ -122,7 +128,13 @@
             }
         });
 
-        uploadForm.addEventListener('submit', () => {
+        uploadForm.addEventListener('submit', (e) => {
+            if (!fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                alert('Silakan pilih file PDF terlebih dahulu.');
+                fileInput.click();
+                return;
+            }
             uploadBtn.disabled = true;
             uploadBtn.textContent = 'Memproses PDF...';
         });

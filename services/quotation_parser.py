@@ -11,7 +11,8 @@ from services.ai.json_validator import JSONValidator
 from services.ai.ai_normalizer import AINormalizer
 
 
-CACHE_FILE = os.path.join("uploads", ".parse_cache.json")
+CACHE_DIR = "/tmp/uploads" if os.environ.get("VERCEL") else "uploads"
+CACHE_FILE = os.path.join(CACHE_DIR, ".parse_cache.json")
 
 
 class QuotationParser:

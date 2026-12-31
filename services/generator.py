@@ -123,7 +123,9 @@ class WordGenerator:
         # python-docx post-processing di bawah. docxtpl aman-aman aja walau
         # ada context key yang nggak dipakai.
         doc.render(data)
-        temp_path = "output/temp_paf.docx"
+        output_dir = "/tmp/output" if os.environ.get("VERCEL") else "output"
+        os.makedirs(output_dir, exist_ok=True)
+        temp_path = os.path.join(output_dir, "temp_paf.docx")
         doc.save(temp_path)
 
         # 3. Proses Tabel
@@ -200,7 +202,9 @@ class WordGenerator:
                 bold=True
             )
 
-        final_doc.save("output/hasil.docx")
+        output_dir = "/tmp/output" if os.environ.get("VERCEL") else "output"
+        os.makedirs(output_dir, exist_ok=True)
+        final_doc.save(os.path.join(output_dir, "hasil.docx"))
 
 def convert_docx_to_pdf(docx_path):
     output_dir = os.path.dirname(docx_path)

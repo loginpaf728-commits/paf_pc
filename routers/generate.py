@@ -287,7 +287,7 @@ async def generate_paf(
     }
 
     # 4. Generate & Save
-    output_dir = "output"
+    output_dir = "/tmp/output" if os.environ.get("VERCEL") else "output"
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "hasil.docx")
 
@@ -336,7 +336,8 @@ async def generate_paf(
 async def export_pdf():
     from fastapi.responses import JSONResponse
 
-    docx_path = "output/hasil.docx"
+    output_dir = "/tmp/output" if os.environ.get("VERCEL") else "output"
+    docx_path = os.path.join(output_dir, "hasil.docx")
 
     if not os.path.exists(docx_path):
         return JSONResponse(
@@ -347,7 +348,7 @@ async def export_pdf():
     pdf_path = convert_docx_to_pdf(docx_path)
 
     base_filename = "PAF"
-    meta_path = os.path.join("output", ".last_filename.txt")
+    meta_path = os.path.join(output_dir, ".last_filename.txt")
     if os.path.exists(meta_path):
         with open(meta_path, "r", encoding="utf-8") as f:
             saved_name = f.read().strip()

@@ -23,9 +23,9 @@ from database import init_db
 # 3. INSIALISASI APLIKASI
 app = FastAPI()
 app.include_router(login_router)
-# Pastikan folder ada
-if not os.path.exists("output/sign"):
-    os.makedirs("output/sign")
+# Pastikan folder ada (skip di Vercel karena read-only filesystem)
+if not os.environ.get("VERCEL"):
+    os.makedirs("output/sign", exist_ok=True)
 
 # 4. KONFIGURASI
 app.mount("/static", StaticFiles(directory="static"), name="static")
