@@ -210,14 +210,18 @@ function calculateSummary() {
     }
 }
 
+function renumberRows() {
+    document.querySelectorAll('#tableBody tr input[name="item_no"]').forEach((input, idx) => {
+        input.value = idx + 1;
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const tableBody = document.getElementById('tableBody');
     const addRowBtn = document.getElementById('addRowBtn');
 
     addRowBtn.addEventListener('click', function () {
-        const allNoInputs = document.querySelectorAll('input[name="item_no"]');
-        const lastNo = allNoInputs.length > 0 ? (parseInt(allNoInputs[allNoInputs.length - 1].value) || 0) : 0;
-        const nextNo = lastNo + 1;
+        const nextNo = document.querySelectorAll('#tableBody tr').length + 1;
 
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
@@ -239,9 +243,11 @@ document.addEventListener('DOMContentLoaded', function () {
             </td>
         `;
         tableBody.appendChild(newRow);
+        renumberRows();
     });
 
     // Inisialisasi tampilan awal saat halaman dibuka
+    renumberRows();
     calculatePurchase();
     updateComparisonPreviews();
 
@@ -286,6 +292,7 @@ document.addEventListener("input", function (e) {
 
 function removeRow(btn) {
     btn.closest('tr').remove();
+    renumberRows();
     calculateSummary();
 }
 </script>

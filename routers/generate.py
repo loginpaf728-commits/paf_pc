@@ -7,6 +7,8 @@ from utils import format_with_currency
 from services.calculation import calculate_items, calculate_summary
 from services.quotation_service import save_quotation
 from models.vendor import get_vendor_by_code
+from models.department import is_code_exists as is_dept_exists, add_department
+from models.sub_department import get_sub_department_by_code, add_sub_department
 from services.pdf_converter import convert_docx_to_pdf
 
 
@@ -51,6 +53,10 @@ async def generate_paf(
 
     department: str = Form(""),
     sub_dept_code: str = Form(""),
+    dept_manual_code: str = Form(""),
+    dept_manual_name: str = Form(""),
+    sub_dept_manual_code: str = Form(""),
+    sub_dept_manual_name: str = Form(""),
 
     vendor_category: str = Form("NORMAL"),
     vat_type: str = Form("NORMAL"),
@@ -204,6 +210,29 @@ async def generate_paf(
     # 3. Struktur Final untuk Word
     # NOTE: key-key di sini HARUS persis sama dengan nama placeholder {{ }}
     # di dalam template PAF_3.docx, kalau tidak docxtpl akan render kosong.
+    resolved_dept_code = department
+    if department == "manual" and dept_manual_name.strip():
+        resolved_dept_code = (dept_manual_code.strip() or dept_manual_name.strip()[:6]).upper()
+        if not is_dept_exists(resolved_dept_code):
+            add_department(resolved_dept_code, dept_manual_name.strip())
+
+    resolved_sub_dept_code = sub_dept_code
+    if sub_dept_code == "manual" and sub_dept_manual_name.strip():
+        resolved_sub_dept_code = (sub_dept_manual_code.strip() or sub_dept_manual_name.strip()[:6]).upper()
+        if resolved_dept_code and resolved_dept_code != "manual" and not get_sub_department_by_code(resolved_sub_dept_code):
+            addr_lines = [line.strip() for line in address_input.splitlines() if line.strip()]
+            company_name = addr_lines[0] if len(addr_lines) > 1 else ""
+            company_address = "\n".join(addr_lines[1:]) if len(addr_lines) > 1 else address_input.strip()
+            add_sub_department(
+                resolved_dept_code,
+                resolved_sub_dept_code,
+                sub_dept_manual_name.strip(),
+                pic_input.strip(),
+                phone_input.strip(),
+                company_name,
+                company_address
+            )
+
     val_q1 = _to_float(value_q1)
     val_q2 = _to_float(value_q2)
     val_q3 = _to_float(value_q3)
@@ -251,8 +280,8 @@ async def generate_paf(
         "reason_no_comparison": reason_no_comparison,
         "reason_existing_vendor": reason_existing_vendor,
 
-        "departments": department,
-        "sub_departments": sub_dept_code,
+        "departments": resolved_dept_code,
+        "sub_departments": resolved_sub_dept_code,
 
         "vendor_q1": vendor_q1_name,
         "vendor_q2": vendor_q2_name,
