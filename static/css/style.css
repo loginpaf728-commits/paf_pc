@@ -944,6 +944,20 @@ tbody tr:hover {
     min-height: 1em;
 }
 
+.input-error {
+    border-color: var(--danger) !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+}
+
+.field-error-msg {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--danger);
+}
+
 /* ==========================================================================
    Alerts
    ========================================================================== */

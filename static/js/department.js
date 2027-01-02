@@ -11,10 +11,5 @@ document.addEventListener("DOMContentLoaded", () => {
                 option.textContent = d.name;
                 deptSelect.appendChild(option);
             });
-
-            const othersOpt = document.createElement("option");
-            othersOpt.value = "manual";
-            othersOpt.textContent = "Others (Tambah Department Baru)";
-            deptSelect.appendChild(othersOpt);
         });
 });

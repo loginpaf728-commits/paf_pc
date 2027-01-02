@@ -11,6 +11,39 @@ templates = Jinja2Templates(directory="templates")
 parser = QuotationParser()
 
 
+@router.get("/form-paf")
+def manual_paf_form(request: Request):
+    data = {
+        "vendor": "",
+        "quotation_no": "",
+        "date": "",
+        "subtotal": 0,
+        "vat": 0,
+        "total": 0,
+        "items": [
+            {
+                "no": 1,
+                "description": "",
+                "part_no": "",
+                "qty": "",
+                "unit": "",
+                "price": "",
+                "total": 0
+            }
+        ]
+    }
+    return templates.TemplateResponse(
+        request=request,
+        name="paf_form.html",
+        context={
+            "request": request,
+            "data": data,
+            "pdf_path": "",
+            "warning": None
+        }
+    )
+
+
 @router.post("/upload")
 def upload_file(request: Request, file: UploadFile = File(...)):
 

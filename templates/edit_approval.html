@@ -6,7 +6,7 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Edit Approval</h1>
-            <p class="page-subtitle">Perbarui data approver <span class="badge-code">{{ a.code_approval }}</span></p>
+            <p class="page-subtitle">Perbarui data approver <span class="badge-code">{{ a.approver_name }}</span></p>
         </div>
     </div>
 
@@ -14,8 +14,16 @@
         <form action="/master/approvals/update/{{ a.id }}" method="POST" enctype="multipart/form-data">
             <div class="grid-2">
                 <div class="form-group">
-                    <label for="code_approval">Code Approval <span class="badge-required">*</span></label>
-                    <input type="text" id="code_approval" name="code_approval" value="{{ a.code_approval }}" required>
+                    <label for="code_approval">Posisi Approval <span class="badge-required">*</span></label>
+                    <select id="code_approval" name="code_approval" required>
+                        <option value="person_1" {% if a.code_approval == 'person_1' %}selected{% endif %}>Person 1 (Approval 1)</option>
+                        <option value="person_2" {% if a.code_approval == 'person_2' %}selected{% endif %}>Person 2 (Finance)</option>
+                        <option value="person_3" {% if a.code_approval == 'person_3' %}selected{% endif %}>Person 3 (Approval 3)</option>
+                        <option value="person_4" {% if a.code_approval == 'person_4' %}selected{% endif %}>Person 4 (Approval 4)</option>
+                        {% if a.code_approval not in ['person_1', 'person_2', 'person_3', 'person_4'] %}
+                        <option value="{{ a.code_approval }}" selected>{{ a.code_approval }} (Lama)</option>
+                        {% endif %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="approver_name">Nama Approver <span class="badge-required">*</span></label>
@@ -34,8 +42,8 @@
             {% endif %}
 
             <div class="form-group mt-3">
-                <label for="sign_file">Ganti Tanda Tangan (Opsional)</label>
-                <input type="file" id="sign_file" name="file" accept="image/*" style="padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
+                <label for="sign_file">Ganti Tanda Tangan (Opsional, PNG/JPG)</label>
+                <input type="file" id="sign_file" name="file" accept="image/png,image/jpeg,image/jpg" style="padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
             </div>
 
             <div class="form-actions">

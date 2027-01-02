@@ -139,10 +139,12 @@ function updatePricePreview(row) {
 }
 
 function updateComparisonPreviews() {
-    const cur = currencySelect ? currencySelect.value : "IDR";
+    const defaultCur = currencySelect ? currencySelect.value : "IDR";
     document.querySelectorAll(".currency-preview[data-for]").forEach(el => {
         const input = document.getElementById(el.dataset.for);
         if (!input) return;
+        const curEl = el.dataset.currency ? document.getElementById(el.dataset.currency) : null;
+        const cur = curEl ? curEl.value : defaultCur;
         const val = input.value.trim();
         el.textContent = (val && parseFloat(val) !== 0) ? formatCurrency(val, cur) : "";
     });
@@ -275,10 +277,16 @@ vendorCategory.addEventListener("change", () => {
 vatType.addEventListener("change", calculateSummary);
 if (currencySelect) {
     currencySelect.addEventListener("change", () => {
+        const curQ1 = document.getElementById("currency_q1");
+        if (curQ1) curQ1.value = currencySelect.value;
         calculatePurchase();
         updateComparisonPreviews();
     });
 }
+
+document.querySelectorAll(".currency-q-select").forEach(sel => {
+    sel.addEventListener("change", updateComparisonPreviews);
+});
 
 document.addEventListener("input", function (e) {
     if (e.target.classList.contains("calc-qty") || e.target.classList.contains("calc-price")) {

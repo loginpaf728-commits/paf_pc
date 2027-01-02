@@ -13,7 +13,7 @@
             <h4 class="subcard-title">Person 1 (Approval 1)</h4>
             <div class="form-group">
                 <label>Nama Approver</label>
-                <select name="person_1">
+                <select name="person_1" id="person_1_select">
                     <option value="PURBA DANARTA">PURBA DANARTA</option>
                     <option value="PUSPA MARDATILA">PUSPA MARDATILA</option>
                 </select>
@@ -33,7 +33,9 @@
             <h4 class="subcard-title">Person 2 (Finance)</h4>
             <div class="form-group">
                 <label>Nama Approver</label>
-                <input type="text" name="person_2" value="FINANCE" class="readonly-field" readonly>
+                <select name="person_2" id="person_2_select">
+                    <option value="FINANCE">FINANCE</option>
+                </select>
             </div>
             <div class="form-group">
                 <label>Tanggal Approval <span class="badge-auto">Auto</span></label>
@@ -50,7 +52,7 @@
             <h4 class="subcard-title">Person 3 (Approval 3)</h4>
             <div class="form-group">
                 <label>Nama Approver</label>
-                <select name="person_3">
+                <select name="person_3" id="person_3_select">
                     <option value="PUSPA MARDATILA">PUSPA MARDATILA</option>
                     <option value="YUNI MASIANA">YUNI MASIANA</option>
                 </select>
@@ -70,7 +72,7 @@
             <h4 class="subcard-title">Person 4 (Approval 4)</h4>
             <div class="form-group">
                 <label>Nama Approver</label>
-                <select name="person_4">
+                <select name="person_4" id="person_4_select">
                     <option value="AGNESTY RIANITA">AGNESTY RIANITA</option>
                     <option value="JUSTIN YONG">JUSTIN YONG</option>
                 </select>
@@ -88,6 +90,38 @@
 </div>
 
 <script>
+document.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/approvals")
+        .then(res => res.json())
+        .then(list => {
+            if (!Array.isArray(list)) return;
+
+            const grouped = { person_1: [], person_2: [], person_3: [], person_4: [] };
+            list.forEach(item => {
+                const slot = (item.code_approval || "").trim();
+                const name = (item.approver_name || "").trim();
+                if (grouped[slot] && name && !grouped[slot].includes(name)) {
+                    grouped[slot].push(name);
+                }
+            });
+
+            Object.entries(grouped).forEach(([slot, names]) => {
+                const select = document.getElementById(slot + "_select");
+                if (!select || names.length === 0) return;
+
+                // Ganti opsi dropdown dengan data aktual dari Master Approval
+                select.innerHTML = "";
+                names.forEach(name => {
+                    const opt = document.createElement("option");
+                    opt.value = name;
+                    opt.textContent = name;
+                    select.appendChild(opt);
+                });
+            });
+        })
+        .catch(err => console.warn("Gagal memuat daftar approval:", err));
+});
+
 function toggleTTD(id, show) {
     let img = document.getElementById('img_ttd_' + id);
     let hidden = document.getElementById('hidden_ttd_' + id);

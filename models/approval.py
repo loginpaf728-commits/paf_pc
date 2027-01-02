@@ -26,6 +26,7 @@ def add_approval(code_approval, name, sign_path):
 def delete_approval(id):
     conn = get_db_connection()
     cursor = conn.cursor()
+    cursor.execute("DELETE FROM approval_flow_detail WHERE approval_id = %s", (id,))
     cursor.execute("DELETE FROM approvals WHERE id = %s", (id,))
     conn.commit()
     cursor.close()
@@ -74,7 +75,27 @@ def get_approvals_by_code(code_approval):
 def get_approval_by_name(name):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM approvals WHERE approver_name = %s", (name,))
+    cursor.execute(
+        "SELECT * FROM approvals WHERE UPPER(TRIM(approver_name)) = UPPER(TRIM(%s))",
+        (name,)
+    )
+    approval = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return dict(approval) if approval else None
+
+
+def get_approval_by_slot_and_name(code_approval, name):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        SELECT * FROM approvals
+        WHERE LOWER(TRIM(code_approval)) = LOWER(TRIM(%s))
+          AND UPPER(TRIM(approver_name)) = UPPER(TRIM(%s))
+        """,
+        (code_approval, name)
+    )
     approval = cursor.fetchone()
     cursor.close()
     conn.close()

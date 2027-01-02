@@ -34,6 +34,8 @@
     {% include "partials/_section_4_purchase.html" %}
     {% include "partials/_section_5_approval.html" %}
 
+    <div id="formValidationAlert" class="alert alert-danger" style="display:none; margin-top: 16px;"></div>
+
     <div class="action-bar">
         <span class="action-bar-note">Pastikan seluruh data sudah sesuai sebelum generate dokumen.</span>
         <div class="action-bar-buttons">
@@ -54,11 +56,92 @@ document.addEventListener('DOMContentLoaded', () => {
     enableAutoSave('pafForm', draftKey);
 });
 </script>
-<script src="/static/js/vendor.js"></script>
-<script src="/static/js/department.js"></script>
-<script src="/static/js/sub_department.js?v=2"></script>
-<script src="/static/js/preview.js"></script>
+<script src="/static/js/vendor.js?v=3"></script>
+<script src="/static/js/department.js?v=5"></script>
+<script src="/static/js/sub_department.js?v=5"></script>
+<script src="/static/js/preview.js?v=3"></script>
 <script>
+// Validasi sebelum submit agar tidak muncul error JSON 422
+(function () {
+    const form = document.getElementById("pafForm");
+    const alertBox = document.getElementById("formValidationAlert");
+    if (!form) return;
+
+    function clearFieldError(el) {
+        if (!el) return;
+        el.classList.remove("input-error");
+        const next = el.parentElement?.querySelector(".field-error-msg");
+        if (next) next.remove();
+    }
+
+    function setFieldError(el, message) {
+        if (!el) return;
+        el.classList.add("input-error");
+        const parent = el.parentElement;
+        if (parent && !parent.querySelector(".field-error-msg")) {
+            const msg = document.createElement("span");
+            msg.className = "field-error-msg";
+            msg.textContent = message;
+            parent.appendChild(msg);
+        }
+    }
+
+    form.addEventListener("input", (e) => clearFieldError(e.target));
+    form.addEventListener("change", (e) => clearFieldError(e.target));
+
+    form.addEventListener("submit", (e) => {
+        // Bersihkan error lama
+        form.querySelectorAll(".input-error").forEach(el => el.classList.remove("input-error"));
+        form.querySelectorAll(".field-error-msg").forEach(el => el.remove());
+        if (alertBox) {
+            alertBox.style.display = "none";
+            alertBox.innerHTML = "";
+        }
+
+        const checks = [
+            { id: "main_date", label: "Date" },
+            { id: "mr_number", label: "MR Number (PAF Number)" },
+            { id: "project_input", label: "Project" },
+            { id: "purpose_input", label: "Purpose" },
+            { id: "address_input", label: "Alamat Pengiriman (pilih Sub-Dept atau isi manual)" },
+            { id: "pic_input", label: "Attention / PIC Internal" },
+            { id: "phone_input", label: "Telephone PIC Internal" },
+        ];
+
+        const missing = [];
+        let firstInvalid = null;
+
+        checks.forEach(({ id, label }) => {
+            const el = document.getElementById(id);
+            if (!el || !el.value || el.value.trim() === "") {
+                setFieldError(el, `${label} wajib diisi`);
+                if (id === "mr_number") {
+                    const pafEl = document.getElementById("paf_number");
+                    if (pafEl) pafEl.classList.add("input-error");
+                }
+                if (id === "address_input") {
+                    const subEl = document.getElementById("sub_dept_select");
+                    if (subEl && !subEl.value) subEl.classList.add("input-error");
+                }
+                missing.push(label);
+                if (!firstInvalid) firstInvalid = el;
+            }
+        });
+
+        if (missing.length > 0) {
+            e.preventDefault();
+            if (alertBox) {
+                alertBox.innerHTML = `<strong>Harap lengkapi kolom wajib berikut:</strong><ul style="margin:6px 0 0 18px; padding:0;">${missing.map(m => `<li>${m}</li>`).join("")}</ul>`;
+                alertBox.style.display = "block";
+            }
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (!firstInvalid.readOnly) firstInvalid.focus();
+            }
+        }
+    });
+})();
+
 async function exportPDF() {
     const btn = document.getElementById("pdfBtn");
     btn.disabled = true;

@@ -10,7 +10,7 @@
     <div class="grid-2">
         <div class="form-group">
             <label for="paf_number">PAF Number <span class="badge-auto">Auto</span></label>
-            <input type="text" name="paf_number" id="paf_number" class="readonly-field" readonly placeholder="Otomatis dari MR Number">
+            <input type="text" name="paf_number" id="paf_number" class="readonly-field" readonly placeholder="Otomatis dari MR Number" style="text-transform: uppercase;">
         </div>
         <div class="form-group">
             <label for="main_date">Date <span class="badge-required">*</span></label>
@@ -18,7 +18,7 @@
         </div>
         <div class="form-group">
             <label for="mr_number">MR Number</label>
-            <input type="text" name="mr_number" id="mr_number" placeholder="Contoh: MSRF-SCOD-INV-2026-VI-166">
+            <input type="text" name="mr_number" id="mr_number" placeholder="Contoh: MSRF-SCOD-INV-2026-VI-166" style="text-transform: uppercase;">
         </div>
         <div class="form-group">
             <label for="project_input">Project</label>
@@ -33,20 +33,12 @@
             <select name="department" id="dept_select" class="form-control">
                 <option value="">-- Pilih Department --</option>
             </select>
-            <div id="dept_manual_wrapper" class="grid-2 mt-2" style="display:none; gap:8px;">
-                <input type="text" name="dept_manual_code" id="dept_manual_code" placeholder="Kode Dept (cth: IT)" style="text-transform:uppercase;">
-                <input type="text" name="dept_manual_name" id="dept_manual_name" placeholder="Nama Department baru">
-            </div>
         </div>
         <div class="form-group">
             <label for="sub_dept_select">Sub-Department</label>
             <select name="sub_dept_code" id="sub_dept_select" class="form-control sub-dept-dropdown">
                 <option value="">-- Pilih Sub Dept --</option>
             </select>
-            <div id="sub_dept_manual_wrapper" class="grid-2 mt-2" style="display:none; gap:8px;">
-                <input type="text" name="sub_dept_manual_code" id="sub_dept_manual_code" placeholder="Kode Sub (cth: INFRA)" style="text-transform:uppercase;">
-                <input type="text" name="sub_dept_manual_name" id="sub_dept_manual_name" placeholder="Nama Sub-Department baru">
-            </div>
         </div>
     </div>
 </div>

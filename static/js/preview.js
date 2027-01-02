@@ -6,13 +6,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (mrInput && pafInput) {
         mrInput.addEventListener('input', function() {
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value = this.value.toUpperCase();
+            if (start !== null && end !== null) {
+                this.setSelectionRange(start, end);
+            }
+
             const val = this.value.trim();
 
-            pafInput.value = val
+            pafInput.value = (val
                 ? (val.includes('-')
                     ? 'PAF' + val.substring(val.indexOf('-'))
                     : 'PAF-' + val)
-                : '';
+                : '').toUpperCase();
         });
     }
 

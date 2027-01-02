@@ -5,7 +5,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Master Approval</h1>
-        <p class="page-subtitle">Kelola daftar approver beserta gambar tanda tangan</p>
+        <p class="page-subtitle">Kelola daftar approver dikelompokkan per posisi (Person 1–4) beserta gambar tanda tangan</p>
     </div>
 </div>
 
@@ -14,23 +14,29 @@
         <span class="section-step">+</span>
         <div>
             <h3>Tambah Approver</h3>
-            <p class="section-desc">Upload file gambar tanda tangan (PNG/JPG transparan direkomendasikan)</p>
+            <p class="section-desc">Pilih posisi Person 1–4 dan upload gambar tanda tangan (PNG atau JPG)</p>
         </div>
     </div>
 
     <form action="/master/approvals/create" method="POST" enctype="multipart/form-data">
         <div class="grid-3">
             <div class="form-group">
-                <label for="code_approval">Code Approval <span class="badge-required">*</span></label>
-                <input type="text" id="code_approval" name="code_approval" placeholder="Contoh: APP-01" required>
+                <label for="code_approval">Posisi Approval <span class="badge-required">*</span></label>
+                <select id="code_approval" name="code_approval" required>
+                    <option value="">-- Pilih Posisi --</option>
+                    <option value="person_1">Person 1 (Approval 1)</option>
+                    <option value="person_2">Person 2 (Finance)</option>
+                    <option value="person_3">Person 3 (Approval 3)</option>
+                    <option value="person_4">Person 4 (Approval 4)</option>
+                </select>
             </div>
             <div class="form-group">
                 <label for="approver_name">Nama Approver <span class="badge-required">*</span></label>
                 <input type="text" id="approver_name" name="name" placeholder="Nama lengkap approver" required>
             </div>
             <div class="form-group">
-                <label for="sign_file">Upload Tanda Tangan <span class="badge-required">*</span></label>
-                <input type="file" id="sign_file" name="file" accept="image/*" required style="padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
+                <label for="sign_file">Upload Tanda Tangan (PNG/JPG) <span class="badge-required">*</span></label>
+                <input type="file" id="sign_file" name="file" accept="image/png,image/jpeg,image/jpg" required style="padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
             </div>
         </div>
         <div class="form-actions">
@@ -42,59 +48,121 @@
 <div class="section">
     <div class="toolbar">
         <div>
-            <h3 style="margin: 0; border: none; padding: 0;">Daftar Approver</h3>
+            <h3 style="margin: 0; border: none; padding: 0;">Daftar Approver (Per Posisi)</h3>
             <span class="table-count">{{ approvals | length }} approver terdaftar</span>
         </div>
         <input type="text" id="tableSearch" class="search-input" placeholder="Cari approver...">
     </div>
 
-    <div class="table-responsive">
-        <table id="dataTable">
-            <thead>
-                <tr>
-                    <th style="width: 160px;">Code Approval</th>
-                    <th>Nama Approver</th>
-                    <th style="width: 140px;">Tanda Tangan</th>
-                    <th style="width: 140px;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in approvals %}
-                <tr>
-                    <td><span class="badge-code">{{ a.code_approval }}</span></td>
-                    <td><strong>{{ a.approver_name }}</strong></td>
-                    <td>
-                        {% if a.sign %}
-                        {% set sign_file = a.sign.split('/')[-1] %}
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <img src="/output/sign/{{ sign_file }}" class="sign-thumb" alt="Tanda tangan {{ a.approver_name }}">
-                            <span class="badge-code">{{ sign_file }}</span>
-                        </div>
-                        {% else %}
-                        <span style="color: var(--text-muted); font-size: 0.82rem;">-</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <div class="table-actions">
-                            <a href="/master/approvals/edit/{{ a.id }}" class="btn btn-edit btn-sm">Edit</a>
-                            <a href="/master/approvals/delete/{{ a.id }}" class="btn btn-delete btn-sm" onclick="return confirm('Hapus approver {{ a.approver_name }}?')">Hapus</a>
-                        </div>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="4" class="empty-state">Belum ada data approval.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    {% set groups = [
+        ('person_1', 'Person 1 (Approval 1)'),
+        ('person_2', 'Person 2 (Finance)'),
+        ('person_3', 'Person 3 (Approval 3)'),
+        ('person_4', 'Person 4 (Approval 4)')
+    ] %}
+
+    {% for slot_key, slot_title in groups %}
+    {% set slot_items = approvals | selectattr('code_approval', 'equalto', slot_key) | list %}
+    <div class="subcard mb-0" style="margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 class="subcard-title" style="margin:0;">{{ slot_title }}</h4>
+            <span class="badge-code">{{ slot_items | length }} orang</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="approval-group-table">
+                <thead>
+                    <tr>
+                        <th>Nama Approver</th>
+                        <th style="width: 240px;">Tanda Tangan</th>
+                        <th style="width: 140px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in slot_items %}
+                    <tr>
+                        <td><strong>{{ a.approver_name }}</strong></td>
+                        <td>
+                            {% if a.sign %}
+                            {% set sign_file = a.sign.split('/')[-1] %}
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <img src="/output/sign/{{ sign_file }}" class="sign-thumb" alt="Tanda tangan {{ a.approver_name }}">
+                                <span class="badge-code">{{ sign_file }}</span>
+                            </div>
+                            {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.82rem;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="/master/approvals/edit/{{ a.id }}" class="btn btn-edit btn-sm">Edit</a>
+                                <a href="/master/approvals/delete/{{ a.id }}" class="btn btn-delete btn-sm" onclick="return confirm('Hapus approver {{ a.approver_name }}?')">Hapus</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-state" style="padding: 14px;">Belum ada approver di posisi ini.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
+    {% endfor %}
+
+    {% set legacy_items = approvals | rejectattr('code_approval', 'in', ['person_1', 'person_2', 'person_3', 'person_4']) | list %}
+    {% if legacy_items %}
+    <div class="subcard mb-0">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 class="subcard-title" style="margin:0;">Lainnya (Data Lama — Edit untuk pilih Person 1–4)</h4>
+            <span class="badge-code">{{ legacy_items | length }} orang</span>
+        </div>
+        <div class="table-responsive">
+            <table class="approval-group-table">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">Kode Lama</th>
+                        <th>Nama Approver</th>
+                        <th style="width: 240px;">Tanda Tangan</th>
+                        <th style="width: 140px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in legacy_items %}
+                    <tr>
+                        <td><span class="badge-code">{{ a.code_approval }}</span></td>
+                        <td><strong>{{ a.approver_name }}</strong></td>
+                        <td>
+                            {% if a.sign %}
+                            {% set sign_file = a.sign.split('/')[-1] %}
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <img src="/output/sign/{{ sign_file }}" class="sign-thumb" alt="Tanda tangan {{ a.approver_name }}">
+                                <span class="badge-code">{{ sign_file }}</span>
+                            </div>
+                            {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.82rem;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="/master/approvals/edit/{{ a.id }}" class="btn btn-edit btn-sm">Edit</a>
+                                <a href="/master/approvals/delete/{{ a.id }}" class="btn btn-delete btn-sm" onclick="return confirm('Hapus approver {{ a.approver_name }}?')">Hapus</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 <script>
 document.getElementById('tableSearch')?.addEventListener('input', function () {
     const q = this.value.toLowerCase();
-    document.querySelectorAll('#dataTable tbody tr').forEach(tr => {
+    document.querySelectorAll('.approval-group-table tbody tr').forEach(tr => {
         if (tr.querySelector('.empty-state')) return;
         tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
     });

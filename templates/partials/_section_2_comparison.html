@@ -41,8 +41,15 @@
             </div>
             <div class="form-group">
                 <label>Value <span class="badge-auto">Auto</span></label>
-                <input type="number" name="value_q1" id="value_q1" value="{{ data.total if data.total else '' }}" step="any" placeholder="0" class="currency-source">
-                <span class="currency-preview" data-for="value_q1"></span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <select name="currency_q1" id="currency_q1" class="currency-q-select" style="width:92px; flex-shrink:0;">
+                        <option value="IDR">IDR</option>
+                        <option value="USD">USD</option>
+                        <option value="CNY">CNY</option>
+                    </select>
+                    <input type="number" name="value_q1" id="value_q1" value="{{ data.total if data.total else '' }}" step="any" placeholder="0" class="currency-source">
+                </div>
+                <span class="currency-preview" data-for="value_q1" data-currency="currency_q1"></span>
             </div>
             <div class="form-group">
                 <label for="stock_select">Stock Availability</label>
@@ -105,8 +112,15 @@
             </div>
             <div class="form-group">
                 <label>Value</label>
-                <input type="number" name="value_q{{ q }}" id="value_q{{ q }}" step="any" placeholder="0" class="currency-source">
-                <span class="currency-preview" data-for="value_q{{ q }}"></span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <select name="currency_q{{ q }}" id="currency_q{{ q }}" class="currency-q-select" style="width:92px; flex-shrink:0;">
+                        <option value="IDR">IDR</option>
+                        <option value="USD">USD</option>
+                        <option value="CNY">CNY</option>
+                    </select>
+                    <input type="number" name="value_q{{ q }}" id="value_q{{ q }}" step="any" placeholder="0" class="currency-source">
+                </div>
+                <span class="currency-preview" data-for="value_q{{ q }}" data-currency="currency_q{{ q }}"></span>
             </div>
             <div class="form-group">
                 <label for="stock_q{{ q }}">Stock Availability</label>
