@@ -41,7 +41,10 @@ def delete_sub_department(id):
 def get_sub_department_by_code(code):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM sub_departments WHERE code = %s", (code,))
+    cursor.execute(
+        "SELECT * FROM sub_departments WHERE UPPER(TRIM(code)) = UPPER(TRIM(%s))",
+        (code,)
+    )
     sub_dept = cursor.fetchone()
     cursor.close()
     conn.close()

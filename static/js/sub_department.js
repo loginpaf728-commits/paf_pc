@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (deptSelect) {
         deptSelect.addEventListener("change", function (e) {
-            const deptCode = e.target.value;
+            const deptCode = (e.target.value || "").trim().toUpperCase();
 
             if (subDeptSelect) {
                 subDeptSelect.innerHTML = '<option value="">-- Pilih Sub Dept --</option>';
@@ -23,14 +23,21 @@ document.addEventListener("DOMContentLoaded", function () {
             fetch("/api/subdepartments")
                 .then(response => response.json())
                 .then(data => {
-                    data.filter(sub => sub.department_code === deptCode)
+                    if (!Array.isArray(data) || !subDeptSelect) return;
+                    // Abaikan response lama jika user sudah mengganti department lagi
+                    if ((deptSelect.value || "").trim().toUpperCase() !== deptCode) return;
+
+                    subDeptSelect.innerHTML = '<option value="">-- Pilih Sub Dept --</option>';
+                    data
+                        .filter(sub => (sub.department_code || "").trim().toUpperCase() === deptCode)
                         .forEach(sub => {
                             const option = document.createElement("option");
                             option.value = sub.code;
                             option.textContent = sub.name;
-                            if (subDeptSelect) subDeptSelect.appendChild(option);
+                            subDeptSelect.appendChild(option);
                         });
-                });
+                })
+                .catch(err => console.error("Gagal memuat sub-department:", err));
         });
     }
 });
@@ -38,10 +45,10 @@ document.addEventListener("DOMContentLoaded", function () {
 document.addEventListener("change", function (e) {
     if (e.target.id !== "sub_dept_select") return;
 
-    const subCode = e.target.value;
+    const subCode = (e.target.value || "").trim();
     if (!subCode) return;
 
-    fetch(`/api/subdepartment/${subCode}`)
+    fetch(`/api/subdepartment/${encodeURIComponent(subCode)}`)
         .then(res => res.json())
         .then(data => {
             if (!data) return;
